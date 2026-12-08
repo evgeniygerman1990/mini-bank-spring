@@ -1,0 +1,55 @@
+package german.dev.controller;
+
+import german.dev.audit.AuditEventType;
+import german.dev.audit.AuditService;
+import german.dev.dto.AuditEventResponse;
+import german.dev.mapper.AuditEventMapper;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/audit-events")
+public class AuditController {
+
+    private final AuditService auditService;
+
+    public AuditController(AuditService auditService) {
+        this.auditService = auditService;
+    }
+
+    @GetMapping
+    public PagedModel<AuditEventResponse> findAll(
+            @PageableDefault(size = 20) Pageable pageable,
+            @RequestParam(name = "eventType", required = false) AuditEventType eventType
+    ) {
+        var pageRequest = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        var page = eventType == null
+                ? auditService.findAll(pageRequest)
+                : auditService.findByEventType(eventType, pageRequest);
+        return new PagedModel<>(page.map(AuditEventMapper::toResponse));
+    }
+
+    @GetMapping("/account/{accountNumber}")
+    public List<AuditEventResponse> findByAccountNumber(@PathVariable("accountNumber") String accountNumber) {
+        return auditService.findByAccountNumber(accountNumber).stream()
+                .map(AuditEventMapper::toResponse)
+                .toList();
+    }
+
+    @GetMapping("/failed")
+    public List<AuditEventResponse> findFailedEvents() {
+        return auditService.findFailedEvents().stream()
+                .map(AuditEventMapper::toResponse)
+                .toList();
+    }
+
+}
