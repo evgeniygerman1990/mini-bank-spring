@@ -132,6 +132,11 @@ public class GlobalExceptionHandler {
         return errorResponse(HttpStatus.CONFLICT, exception.getMessage(), request);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(HttpServletRequest request) {
+        return errorResponse(HttpStatus.BAD_REQUEST, "Некорректные аргументы запроса", request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpectedError(Exception exception, HttpServletRequest request) {
         if (exception instanceof org.springframework.web.ErrorResponse springError) {

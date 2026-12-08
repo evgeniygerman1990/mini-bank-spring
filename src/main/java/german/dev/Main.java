@@ -11,6 +11,7 @@ import german.dev.dao.jdbc.JdbcAccountRepository;
 import german.dev.dao.jdbc.JdbcTransactionManager;
 import german.dev.dao.jdbc.JdbcTransferRepository;
 import german.dev.service.DefaultTransferService;
+import german.dev.mapper.AccountMapper;
 import german.dev.service.ReportService;
 import german.dev.service.TransferService;
 import java.math.BigDecimal;
@@ -38,7 +39,8 @@ public class Main {
 
             ReportService jdbcReportService = new ReportService(
                     jdbcAccountRepository,
-                    jdbcTransferRepository);
+                    jdbcTransferRepository,
+                    new AccountMapper());
             runDemo(jdbcTransferService, jdbcReportService);
         } else {
             SessionFactory sessionFactory = HibernateUtil.getSessionFactory();
@@ -66,7 +68,8 @@ public class Main {
 
                 ReportService hibernateReportService = new ReportService(
                         hibernateAccountRepository,
-                        hibernateTransferRepository);
+                        hibernateTransferRepository,
+                        new AccountMapper());
                 runDemo(hibernateTransferService, hibernateReportService);
             } finally {
                 HibernateUtil.closeSessionFactory();

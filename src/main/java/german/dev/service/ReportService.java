@@ -22,10 +22,13 @@ public class ReportService {
 
     private final AccountRepository accountRepository;
     private final TransferRepository transferRepository;
+    private final AccountMapper accountMapper;
 
-    public ReportService(AccountRepository accountRepository, TransferRepository transferRepository) {
+    public ReportService(AccountRepository accountRepository, TransferRepository transferRepository,
+                         AccountMapper accountMapper) {
         this.accountRepository = accountRepository;
         this.transferRepository = transferRepository;
+        this.accountMapper = accountMapper;
     }
 
     public void printClientAccountsReport(Long clientId) {
@@ -37,7 +40,7 @@ public class ReportService {
             System.out.println("У клиента нет счетов");
             return;
         }
-        String clientName = accounts.get(0).getClient().getFullName();
+        String clientName = accounts.getFirst().getClient().getFullName();
         System.out.println("Клиент: " + clientName);
         for(Account account : accounts) {
             System.out.println("Номер счёта: " + account.getAccountNumber());
@@ -143,7 +146,7 @@ public class ReportService {
         return new ClientAccountsReportResponse(
                 clientId,
                 clientName,
-                accounts.stream().map(AccountMapper::toResponse).toList()
+                accounts.stream().map(accountMapper::toResponse).toList()
         );
     }
 
@@ -198,7 +201,7 @@ public class ReportService {
     public List<AccountResponse> getAccountsWithTransfers() {
         log.info("Запрошен отчёт по счетам с переводами");
         return accountRepository.findAccountsWithTransfers().stream()
-                .map(AccountMapper::toResponse)
+                .map(accountMapper::toResponse)
                 .toList();
     }
 

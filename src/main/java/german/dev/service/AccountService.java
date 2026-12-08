@@ -6,6 +6,7 @@ import german.dev.domain.Currency;
 import german.dev.event.AccountStatusChangedEvent;
 import german.dev.exception.AccountNotFoundException;
 import german.dev.repository.AccountRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 
+@Slf4j
 @Service
 public class AccountService {
 
@@ -32,6 +34,7 @@ public class AccountService {
 
     @Transactional
     public void updateStatus(Long id, AccountStatus status) {
+        log.debug("Попытка изменить статус счёта на {}", status);
         var result = accountRepository.updateStatus(id, status);
         if (result.previousStatus() != status) {
             eventPublisher.publishEvent(new AccountStatusChangedEvent(

@@ -2,13 +2,12 @@ package german.dev.mapper;
 
 import german.dev.audit.AuditEvent;
 import german.dev.dto.AuditEventResponse;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class AuditEventMapper {
 
-    private AuditEventMapper() {
-    }
-
-    public static AuditEventResponse toResponse(AuditEvent event) {
+    public AuditEventResponse toResponse(AuditEvent event) {
         return new AuditEventResponse(
                 event.getId(),
                 event.getEventType(),

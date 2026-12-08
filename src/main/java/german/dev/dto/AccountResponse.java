@@ -1,19 +1,19 @@
 package german.dev.dto;
 
 import german.dev.domain.AccountStatus;
-import german.dev.domain.Currency;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.LocalDateTime;
 
 public record AccountResponse(
         Long id,
+        Long clientId,
+        String clientFullName,
         String accountNumber,
+        String currency,
         BigDecimal balance,
-        Currency currency,
         AccountStatus status,
-        Instant openedAt,
-        Instant closedAt,
-        Long clientId
+        LocalDateTime openedAt,
+        LocalDateTime closedAt
 ) {
 }
