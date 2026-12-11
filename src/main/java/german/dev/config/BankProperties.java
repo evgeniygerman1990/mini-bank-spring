@@ -1,0 +1,28 @@
+package german.dev.config;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+import java.math.BigDecimal;
+
+@Getter
+@ConfigurationProperties(prefix = "bank")
+public class BankProperties {
+
+    private final Transfer transfer = new Transfer();
+    private final Audit audit = new Audit();
+
+    @Setter
+    @Getter
+    public static class Transfer {
+        private BigDecimal maxAmount;
+        private boolean allowSameCurrencyOnly = true;
+    }
+
+    @Setter
+    @Getter
+    public static class Audit {
+        private boolean enabled;
+    }
+}
