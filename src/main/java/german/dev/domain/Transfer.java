@@ -5,6 +5,8 @@ import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
 import java.time.Instant;
+import jakarta.validation.constraints.*;
+import static german.dev.validation.MoneyLimits.UPPER_BOUND_EXCLUSIVE_VALUE;
 
 
 @Entity
@@ -18,17 +20,23 @@ public class Transfer {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "from_account_id", nullable = false)
+    @NotNull
     private Account fromAccount;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "to_account_id", nullable = false)
+    @NotNull
     private Account toAccount;
 
     @Column(nullable = false, precision = 19, scale = 2)
+    @NotNull
+    @Positive
+    @DecimalMax(value = UPPER_BOUND_EXCLUSIVE_VALUE, inclusive = false, message = "Сумма перевода превышает максимально допустимое значение")
     private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @NotNull
     private TransferStatus status;
 
     @CreationTimestamp
@@ -112,5 +120,17 @@ public class Transfer {
         newTransfer.status = status;
         newTransfer.createdAt = createdAt;
         return newTransfer;
+    }
+
+    @AssertTrue(message = "Сумма перевода должна иметь не более двух знаков после запятой")
+    public boolean isAmountScaleValid() {
+         return amount == null || getAmount().stripTrailingZeros().scale() <= 2;
+    }
+
+    @AssertTrue(message = "Счета отправителя и получателя должны быть разными")
+    public boolean isAccountsDifferent() {
+        return getFromAccount() == null || getToAccount() == null ||
+                getFromAccount().getId() == null || getToAccount().getId() == null ||
+                !getFromAccount().getId().equals(getToAccount().getId());
     }
 }

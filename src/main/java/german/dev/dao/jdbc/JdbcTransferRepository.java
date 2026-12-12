@@ -58,22 +58,26 @@ public class JdbcTransferRepository implements TransferRepository {
 
     private final DataSource dataSource;
 
-    public JdbcTransferRepository(JdbcConnectionFactory jdbcConnectionFactory) {
+    private final TransferValidator transferValidator;
+
+    public JdbcTransferRepository(JdbcConnectionFactory jdbcConnectionFactory, TransferValidator transferValidator) {
         this.jdbcConnectionFactory = jdbcConnectionFactory;
         this.dataSource = null;
+        this.transferValidator = transferValidator;
     }
 
-    public JdbcTransferRepository(DataSource dataSource) {
+    public JdbcTransferRepository(DataSource dataSource, TransferValidator transferValidator) {
         if(dataSource == null) {
             throw new IllegalArgumentException("DataSource не может быть null");
         }
         this.dataSource = dataSource;
         this.jdbcConnectionFactory = null;
+        this.transferValidator = transferValidator;
     }
 
     @Override
     public Transfer save(Transfer transfer) {
-        TransferValidator.validateForSave(transfer);
+        transferValidator.validateForSave(transfer);
         String sql = """
                 INSERT INTO transfers (
                 from_account_id,

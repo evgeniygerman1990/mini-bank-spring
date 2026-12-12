@@ -1,6 +1,7 @@
 package german.dev.config;
 
 import german.dev.dao.jdbc.JdbcTransferRepository;
+import german.dev.validation.TransferValidator;
 import org.springframework.context.annotation.Configuration;
 import german.dev.dao.jdbc.JdbcAccountRepository;
 import german.dev.repository.AccountRepository;
@@ -23,8 +24,8 @@ public class RepositoryConfig {
 
     @Bean
     @Profile("jdbc")
-    public TransferRepository jdbcTransferRepository(DataSource dataSource) {
-        return new JdbcTransferRepository(dataSource);
+    public TransferRepository jdbcTransferRepository(DataSource dataSource, TransferValidator transferValidator) {
+        return new JdbcTransferRepository(dataSource, transferValidator);
     }
 
     @Bean
@@ -35,7 +36,7 @@ public class RepositoryConfig {
 
     @Bean
     @Profile("hibernate")
-    public TransferRepository hibernateTransferRepository() {
-        return new HibernateTransferRepository();
+    public TransferRepository hibernateTransferRepository(TransferValidator transferValidator) {
+        return new HibernateTransferRepository(transferValidator);
     }
 }

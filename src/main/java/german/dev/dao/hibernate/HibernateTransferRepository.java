@@ -18,21 +18,25 @@ public class HibernateTransferRepository implements TransferRepository {
 
     private final SessionFactory sessionFactory;
 
+    private final TransferValidator transferValidator;
+
     @PersistenceContext
     private EntityManager entityManager;
 
-    public HibernateTransferRepository() {
+    public HibernateTransferRepository(TransferValidator transferValidator) {
         this.sessionFactory = null;
+        this.transferValidator = transferValidator;
     }
 
-    public HibernateTransferRepository(SessionFactory sessionFactory) {
+    public HibernateTransferRepository(SessionFactory sessionFactory, TransferValidator transferValidator) {
         this.sessionFactory = sessionFactory;
+        this.transferValidator = transferValidator;
     }
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public Transfer save(Transfer transfer) {
-        TransferValidator.validateForSave(transfer);
+        transferValidator.validateForSave(transfer);
 
         Session session = getTransactionalSession();
 
