@@ -3,13 +3,13 @@ package german.dev.config;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import java.math.BigDecimal;
 
 @Getter
-@ConfigurationProperties(prefix = "bank")
+@ConfigurationProperties(BankProperties.PREFIX)
 public class BankProperties {
 
+    static final String PREFIX = "bank";
     private final Transfer transfer = new Transfer();
     private final Audit audit = new Audit();
 
