@@ -18,9 +18,6 @@ public class Account {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
-
-
     @Column(name = "account_number", unique = true, nullable = false)
     private String accountNumber;
 
