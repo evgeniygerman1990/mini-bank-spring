@@ -8,33 +8,31 @@ import german.dev.domain.Currency;
 import german.dev.exception.AccountNotFoundException;
 import german.dev.exception.InvalidAccountStatusTransitionException;
 import german.dev.repository.AccountRepository;
+import german.dev.repository.dto.AccountStatusUpdateResult;
+import german.dev.repository.dto.ClientBalanceSummary;
+import german.dev.validation.AccountBalanceValidator;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import german.dev.repository.dto.AccountStatusUpdateResult;
-import german.dev.repository.dto.ClientBalanceSummary;
-import german.dev.validation.AccountBalanceValidator;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import javax.sql.DataSource;
-import java.time.OffsetDateTime;
-import org.springframework.jdbc.datasource.DataSourceUtils;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+@Slf4j
 public class JdbcAccountRepository implements AccountRepository {
 
     private final JdbcConnectionFactory connectionFactory;
 
     private final DataSource dataSource;
-
-    private static final Logger log =
-            LoggerFactory.getLogger(JdbcAccountRepository.class);
 
     public JdbcAccountRepository(JdbcConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;

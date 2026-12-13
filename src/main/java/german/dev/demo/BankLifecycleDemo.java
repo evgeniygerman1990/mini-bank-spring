@@ -2,19 +2,17 @@ package german.dev.demo;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.BeanNameAware;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 @Profile("demo")
 public class BankLifecycleDemo implements BeanNameAware, ApplicationContextAware {
-
-    private static final Logger log = LoggerFactory.getLogger(BankLifecycleDemo.class);
 
     private String beanName;
     private String contextId;

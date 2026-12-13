@@ -1,8 +1,7 @@
 package german.dev.audit;
 
 import german.dev.dao.springdata.AuditEventRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -13,10 +12,10 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 
+@Slf4j
 @Service
 public class AuditService {
 
-    private static final Logger log = LoggerFactory.getLogger(AuditService.class);
     private static final int MAX_ACCOUNT_NUMBER_LENGTH = 50;
 
     private final AuditEventRepository auditEventRepository;
