@@ -1,10 +1,10 @@
 package german.dev.config;
 
+import german.dev.domain.Account;
+import german.dev.domain.Client;
+import german.dev.domain.Transfer;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
-import german.dev.domain.Client;
-import german.dev.domain.Account;
-import german.dev.domain.Transfer;
 
 public final class HibernateUtil {
 

@@ -1,10 +1,11 @@
 package german.dev.dao.hibernate;
 
 import german.dev.service.TransactionManager;
-import org.hibernate.SessionFactory;
-import java.util.function.Supplier;
 import org.hibernate.Session;
+import org.hibernate.SessionFactory;
 import org.hibernate.Transaction;
+
+import java.util.function.Supplier;
 
 public class HibernateTransactionManager implements TransactionManager {
 

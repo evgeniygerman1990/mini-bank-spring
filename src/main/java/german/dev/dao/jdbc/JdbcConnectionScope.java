@@ -2,11 +2,11 @@ package german.dev.dao.jdbc;
 
 import german.dev.config.JdbcConnectionFactory;
 import lombok.Getter;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+
+import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
-
-import org.springframework.jdbc.datasource.DataSourceUtils;
-import javax.sql.DataSource;
 
 public final class JdbcConnectionScope implements AutoCloseable {
 

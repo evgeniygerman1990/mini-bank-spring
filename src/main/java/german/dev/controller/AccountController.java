@@ -2,14 +2,14 @@ package german.dev.controller;
 
 import german.dev.domain.Currency;
 import german.dev.dto.AccountResponse;
+import german.dev.dto.UpdateAccountStatusRequest;
 import german.dev.mapper.AccountMapper;
 import german.dev.service.AccountService;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.*;
-import german.dev.dto.UpdateAccountStatusRequest;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;

@@ -9,21 +9,22 @@ import german.dev.repository.AccountRepository;
 import german.dev.repository.dto.AccountStatusUpdateResult;
 import german.dev.repository.dto.ClientBalanceSummary;
 import german.dev.validation.AccountBalanceValidator;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.hibernate.Hibernate;
+import org.hibernate.LockMode;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.query.MutationQuery;
+import org.hibernate.query.SelectionQuery;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import org.hibernate.query.SelectionQuery;
-import org.hibernate.Hibernate;
-import org.hibernate.SessionFactory;
-import org.hibernate.Session;
-import org.hibernate.query.MutationQuery;
-import org.hibernate.LockMode;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import java.util.function.Function;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.annotation.Propagation;
 
 public class HibernateAccountRepository implements AccountRepository {
 

@@ -1,22 +1,20 @@
 package german.dev.dao.jdbc;
 
 import german.dev.config.JdbcConnectionFactory;
+import german.dev.domain.*;
 import german.dev.repository.TransferRepository;
 import german.dev.validation.TransferValidator;
 import lombok.extern.slf4j.Slf4j;
+
+import javax.sql.DataSource;
 import java.math.BigDecimal;
-import java.sql.*;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import german.dev.domain.Transfer;
-import german.dev.domain.Account;
-import german.dev.domain.AccountStatus;
-import german.dev.domain.Client;
-import german.dev.domain.Currency;
-import german.dev.domain.TransferStatus;
-import javax.sql.DataSource;
 
 @Slf4j
 public class JdbcTransferRepository implements TransferRepository {

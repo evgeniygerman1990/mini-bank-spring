@@ -3,8 +3,8 @@ package german.dev.validation;
 import german.dev.domain.Transfer;
 import jakarta.validation.ConstraintViolation;
 import org.springframework.stereotype.Component;
+
 import java.util.Set;
-import jakarta.validation.Validator;
 
 @Component
 public final class TransferValidator {

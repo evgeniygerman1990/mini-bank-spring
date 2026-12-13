@@ -1,20 +1,20 @@
 package german.dev.service;
 
+import german.dev.domain.Account;
 import german.dev.domain.Transfer;
 import german.dev.dto.*;
 import german.dev.exception.AccountNotFoundException;
 import german.dev.mapper.AccountMapper;
 import german.dev.repository.AccountRepository;
-import german.dev.domain.Account;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.List;
 import german.dev.repository.TransferRepository;
 import german.dev.repository.dto.ClientBalanceSummary;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import german.dev.dto.AccountResponse;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
 
 @Slf4j
 @Service

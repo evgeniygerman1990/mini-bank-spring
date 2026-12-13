@@ -2,11 +2,12 @@ package german.dev.repository;
 
 import german.dev.domain.Account;
 import german.dev.domain.AccountStatus;
+import german.dev.repository.dto.AccountStatusUpdateResult;
+import german.dev.repository.dto.ClientBalanceSummary;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import german.dev.repository.dto.AccountStatusUpdateResult;
-import german.dev.repository.dto.ClientBalanceSummary;
 
 public interface AccountRepository {
     Optional<Account> findById(Long id);

@@ -9,14 +9,14 @@
     import german.dev.exception.*;
     import german.dev.repository.AccountRepository;
     import german.dev.repository.TransferRepository;
-    import java.math.BigDecimal;
-    import java.util.Objects;
-    import german.dev.exception.AccountBlockedException;
     import lombok.extern.slf4j.Slf4j;
     import org.springframework.beans.factory.annotation.Autowired;
     import org.springframework.context.ApplicationEventPublisher;
     import org.springframework.stereotype.Service;
     import org.springframework.transaction.annotation.Transactional;
+
+    import java.math.BigDecimal;
+    import java.util.Objects;
 
     @Slf4j
     @Service
