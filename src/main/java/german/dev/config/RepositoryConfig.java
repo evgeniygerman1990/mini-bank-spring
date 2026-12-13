@@ -17,25 +17,25 @@ import javax.sql.DataSource;
 public class RepositoryConfig {
 
     @Bean
-    @Profile("jdbc")
+    @Profile(PersistenceModes.JDBC)
     public AccountRepository jdbcAccountRepository(DataSource dataSource) {
         return new JdbcAccountRepository(dataSource);
     }
 
     @Bean
-    @Profile("jdbc")
+    @Profile(PersistenceModes.JDBC)
     public TransferRepository jdbcTransferRepository(DataSource dataSource, TransferValidator transferValidator) {
         return new JdbcTransferRepository(dataSource, transferValidator);
     }
 
     @Bean
-    @Profile("hibernate")
+    @Profile(PersistenceModes.HIBERNATE)
     public AccountRepository hibernateAccountRepository() {
         return new HibernateAccountRepository();
     }
 
     @Bean
-    @Profile("hibernate")
+    @Profile(PersistenceModes.HIBERNATE)
     public TransferRepository hibernateTransferRepository(TransferValidator transferValidator) {
         return new HibernateTransferRepository(transferValidator);
     }

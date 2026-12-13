@@ -2,6 +2,7 @@ package german.dev;
 
 import german.dev.config.HibernateUtil;
 import german.dev.config.JdbcConnectionFactory;
+import german.dev.config.PersistenceModes;
 import german.dev.demo.HibernateDemo;
 import german.dev.validation.TransferValidator;
 import jakarta.validation.Validation;
@@ -23,14 +24,14 @@ import java.math.BigDecimal;
 
 public class Main {
     public static void main(String[] args) {
-        String mode = args.length > 0 ? args[0] : "hibernate";
-        if (!"jdbc".equals(mode) && !"hibernate".equals(mode)) {
+        String mode = args.length > 0 ? args[0] : PersistenceModes.HIBERNATE;
+        if (!PersistenceModes.JDBC.equals(mode) && !PersistenceModes.HIBERNATE.equals(mode)) {
             throw new IllegalArgumentException("Неизвестный режим: " + mode);
         }
         try (ValidatorFactory validatorFactory = Validation.buildDefaultValidatorFactory()) {
             Validator validator = validatorFactory.getValidator();
             TransferValidator transferValidator = new TransferValidator(validator);
-            if ("jdbc".equals(mode)) {
+            if (PersistenceModes.JDBC.equals(mode)) {
                 JdbcConnectionFactory jdbcConnectionFactory = new JdbcConnectionFactory();
                 JdbcAccountRepository jdbcAccountRepository =
                         new JdbcAccountRepository(jdbcConnectionFactory);
