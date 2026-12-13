@@ -1,0 +1,13 @@
+@baseUrl = http://localhost:8080
+
+### Проверка состояния приложения
+GET {{baseUrl}}/actuator/health
+Accept: application/json
+
+### Получение информации о приложении
+GET {{baseUrl}}/actuator/info
+Accept: application/json
+
+### Получение списка доступных метрик
+GET {{baseUrl}}/actuator/metrics
+Accept: application/json

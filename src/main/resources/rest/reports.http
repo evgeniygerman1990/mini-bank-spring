@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:8080
+@reportsPath = /api/v1/reports
+@clientId = 1
+@accountNumber = 002
+
+### Отчёт по счетам клиента
+GET {{baseUrl}}{{reportsPath}}/clients/{{clientId}}/accounts
+Accept: application/json
+
+### История операций по счёту
+GET {{baseUrl}}{{reportsPath}}/accounts/{{accountNumber}}/history
+Accept: application/json
+
+### Сводка по балансам клиентов
+GET {{baseUrl}}{{reportsPath}}/clients/balance-summary
+Accept: application/json
+
+### Клиенты с большим суммарным балансом
+GET {{baseUrl}}{{reportsPath}}/clients/rich?minTotalBalance=500000
+Accept: application/json
+
+### Счета, по которым выполнялись переводы
+GET {{baseUrl}}{{reportsPath}}/accounts/with-transfers
+Accept: application/json
