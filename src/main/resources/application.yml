@@ -15,6 +15,12 @@ spring:
         format_sql: true
   profiles:
     active: jdbc
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
 server:
   port: 8080
 management:
