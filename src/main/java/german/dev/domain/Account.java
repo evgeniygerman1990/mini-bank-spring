@@ -1,6 +1,7 @@
 package german.dev.domain;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
 import java.math.BigDecimal;
@@ -76,6 +77,8 @@ public class Account {
                 this.closedAt = Instant.now();
         }
     }
+
+    @Builder(builderMethodName = "fromDatabaseBuilder")
     public static Account fromDatabase (Long id, String accountNumber, Currency currency, BigDecimal balance,
                                         AccountStatus status, Instant openedAt, Instant closedAt, Client client) {
         Account account = new Account(accountNumber, currency, client);

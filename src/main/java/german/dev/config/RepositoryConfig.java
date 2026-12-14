@@ -2,7 +2,6 @@ package german.dev.config;
 
 import german.dev.dao.hibernate.HibernateAccountRepository;
 import german.dev.dao.hibernate.HibernateTransferRepository;
-import german.dev.dao.jdbc.JdbcAccountRepository;
 import german.dev.dao.jdbc.JdbcTransferRepository;
 import german.dev.repository.AccountRepository;
 import german.dev.repository.TransferRepository;
@@ -15,12 +14,6 @@ import javax.sql.DataSource;
 
 @Configuration
 public class RepositoryConfig {
-
-    @Bean
-    @Profile(PersistenceModes.JDBC)
-    public AccountRepository jdbcAccountRepository(DataSource dataSource) {
-        return new JdbcAccountRepository(dataSource);
-    }
 
     @Bean
     @Profile(PersistenceModes.JDBC)
