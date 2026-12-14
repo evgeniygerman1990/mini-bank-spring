@@ -7,17 +7,13 @@ import german.dev.validation.TransferValidator;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.function.Function;
 
 public class HibernateTransferRepository implements TransferRepository {
-
-    private final SessionFactory sessionFactory;
 
     private final TransferValidator transferValidator;
 
@@ -25,12 +21,6 @@ public class HibernateTransferRepository implements TransferRepository {
     private EntityManager entityManager;
 
     public HibernateTransferRepository(TransferValidator transferValidator) {
-        this.sessionFactory = null;
-        this.transferValidator = transferValidator;
-    }
-
-    public HibernateTransferRepository(SessionFactory sessionFactory, TransferValidator transferValidator) {
-        this.sessionFactory = sessionFactory;
         this.transferValidator = transferValidator;
     }
 
@@ -213,30 +203,13 @@ public class HibernateTransferRepository implements TransferRepository {
     }
 
     private Session getTransactionalSession() {
-        if (entityManager != null) {
-            if (!entityManager.isJoinedToTransaction()) {
-                throw new IllegalStateException("Spring-транзакция не активна");
-            }
-            return entityManager.unwrap(Session.class);
+        if (!entityManager.isJoinedToTransaction()) {
+            throw new IllegalStateException("Spring-транзакция не активна");
         }
-
-        Session session = HibernateSessionContext.getCurrentSession();
-        if (session == null) {
-            throw new IllegalStateException("Транзакционная сессия отсутствует");
-        }
-        if (!session.getTransaction().isActive()) {
-            throw new IllegalStateException("Hibernate-транзакция не активна");
-        }
-        return session;
+        return entityManager.unwrap(Session.class);
     }
 
     private <T> T executeRead(Function<Session, T> action) {
-        if (entityManager != null) {
-            return action.apply(getTransactionalSession());
-        }
-
-        try (Session session = sessionFactory.openSession()) {
-            return action.apply(session);
-        }
+        return action.apply(getTransactionalSession());
     }
 }

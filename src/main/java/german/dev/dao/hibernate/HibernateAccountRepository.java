@@ -14,12 +14,10 @@ import jakarta.persistence.PersistenceContext;
 import org.hibernate.Hibernate;
 import org.hibernate.LockMode;
 import org.hibernate.Session;
-import org.hibernate.SessionFactory;
 import org.hibernate.query.MutationQuery;
 import org.hibernate.query.SelectionQuery;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,25 +26,15 @@ import java.util.function.Function;
 
 public class HibernateAccountRepository implements AccountRepository {
 
-    private final SessionFactory sessionFactory;
-
     @PersistenceContext
     private EntityManager entityManager;
-
-    public HibernateAccountRepository(SessionFactory sessionFactory) {
-        this.sessionFactory = sessionFactory;
-    }
-
-    public HibernateAccountRepository() {
-        this.sessionFactory = null;
-    }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<Account> findById(Long id) {
         return executeRead(session -> {
             Account account = session.get(Account.class, id);
-            if(account != null) {
+            if (account != null) {
                 Hibernate.initialize(account.getClient());
             }
             return Optional.ofNullable(account);
@@ -57,14 +45,14 @@ public class HibernateAccountRepository implements AccountRepository {
     @Transactional(readOnly = true)
     public Optional<Account> findByAccountNumber(String accountNumber) {
         String hql = """
-        FROM Account a
-        WHERE a.accountNumber = :accountNumber
-        """;
+                FROM Account a
+                WHERE a.accountNumber = :accountNumber
+                """;
         return executeRead(session -> {
             SelectionQuery<Account> query = session.createQuery(hql, Account.class);
             query.setParameter("accountNumber", accountNumber);
             Account account = query.getSingleResultOrNull();
-            if(account != null) {
+            if (account != null) {
                 Hibernate.initialize(account.getClient());
             }
             return Optional.ofNullable(account);
@@ -104,7 +92,7 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Account> findAccountsWithBalanceGreaterThan(BigDecimal amount) {
-        if(amount == null) {
+        if (amount == null) {
             throw new IllegalArgumentException("Сумма не может быть null");
         }
         String hql = """
@@ -122,7 +110,7 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Account> findAccountsByCurrency(String currency) {
-        if(currency == null || currency.isBlank()) {
+        if (currency == null || currency.isBlank()) {
             throw new IllegalArgumentException("Валюта не может быть null или пустой строкой");
         }
         String hql = """
@@ -166,7 +154,7 @@ public class HibernateAccountRepository implements AccountRepository {
         query.setParameter("newBalance", newBalance);
         query.setParameter("accountId", accountId);
         int updateRows = query.executeUpdate();
-        if(updateRows == 0) {
+        if (updateRows == 0) {
             throw new AccountNotFoundException("Счёт не найден");
         }
         Account account = session.get(Account.class, accountId);
@@ -176,10 +164,10 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public AccountStatusUpdateResult updateStatus(Long accountId, AccountStatus status) {
-        if(accountId == null) {
+        if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-        if(status == null) {
+        if (status == null) {
             throw new IllegalArgumentException("Новый статус не может быть null");
         }
         Session session = getTransactionalSession();
@@ -228,7 +216,7 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<Account> findByAccountNumberForUpdate(String accountNumber) {
-        if(accountNumber == null || accountNumber.isBlank()) {
+        if (accountNumber == null || accountNumber.isBlank()) {
             throw new IllegalArgumentException("Номер счёта не может быть null или пустой строкой");
         }
         Session session = getTransactionalSession();
@@ -240,7 +228,7 @@ public class HibernateAccountRepository implements AccountRepository {
         query.setParameter("accountNumber", accountNumber);
         query.setHibernateLockMode(LockMode.PESSIMISTIC_WRITE);
         Account account = query.getSingleResultOrNull();
-        if(account != null) {
+        if (account != null) {
             Hibernate.initialize(account.getClient());
         }
         return Optional.ofNullable(account);
@@ -332,30 +320,13 @@ public class HibernateAccountRepository implements AccountRepository {
     }
 
     private Session getTransactionalSession() {
-        if (entityManager != null) {
-            if (!entityManager.isJoinedToTransaction()) {
-                throw new IllegalStateException("Spring-транзакция не активна");
-            }
-            return entityManager.unwrap(Session.class);
+        if (!entityManager.isJoinedToTransaction()) {
+            throw new IllegalStateException("Spring-транзакция не активна");
         }
-
-        Session session = HibernateSessionContext.getCurrentSession();
-        if (session == null) {
-            throw new IllegalStateException("Транзакционная сессия отсутствует");
-        }
-        if (!session.getTransaction().isActive()) {
-            throw new IllegalStateException("Hibernate-транзакция не активна");
-        }
-        return session;
+        return entityManager.unwrap(Session.class);
     }
 
     private <T> T executeRead(Function<Session, T> action) {
-        if (entityManager != null) {
-            return action.apply(getTransactionalSession());
-        }
-
-        try (Session session = sessionFactory.openSession()) {
-            return action.apply(session);
-        }
+        return action.apply(getTransactionalSession());
     }
 }
