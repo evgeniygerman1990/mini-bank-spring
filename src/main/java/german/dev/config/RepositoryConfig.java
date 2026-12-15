@@ -14,12 +14,6 @@ public class RepositoryConfig {
 
     @Bean
     @Profile(PersistenceModes.HIBERNATE)
-    public AccountRepository hibernateAccountRepository() {
-        return new HibernateAccountRepository();
-    }
-
-    @Bean
-    @Profile(PersistenceModes.HIBERNATE)
     public TransferRepository hibernateTransferRepository(TransferValidator transferValidator) {
         return new HibernateTransferRepository(transferValidator);
     }

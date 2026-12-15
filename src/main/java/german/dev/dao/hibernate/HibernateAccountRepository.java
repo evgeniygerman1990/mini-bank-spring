@@ -1,5 +1,6 @@
 package german.dev.dao.hibernate;
 
+import german.dev.config.PersistenceModes;
 import german.dev.domain.Account;
 import german.dev.domain.AccountStatus;
 import german.dev.domain.Currency;
@@ -8,6 +9,7 @@ import german.dev.exception.InvalidAccountStatusTransitionException;
 import german.dev.repository.AccountRepository;
 import german.dev.repository.dto.AccountStatusUpdateResult;
 import german.dev.repository.dto.ClientBalanceSummary;
+import german.dev.util.QueryLoader;
 import german.dev.validation.AccountBalanceValidator;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -16,18 +18,47 @@ import org.hibernate.LockMode;
 import org.hibernate.Session;
 import org.hibernate.query.MutationQuery;
 import org.hibernate.query.SelectionQuery;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
 
+@Repository
+@Profile(PersistenceModes.HIBERNATE)
 public class HibernateAccountRepository implements AccountRepository {
 
     @PersistenceContext
     private EntityManager entityManager;
+    private final String findByAccountNumberHql;
+    private final String findByStatusHql;
+    private final String findByClientIdHql;
+    private final String findByCurrencyHql;
+    private final String findByMinBalanceHql;
+    private final String getClientBalanceSummaryHql;
+    private final String findRichClientsHql;
+    private final String findAccountsWithTransfersHql;
+    private final String updateBalanceHql;
+    private final String findLockedAccountStateHql;
+    private final String updateStatusHql;
+
+    public HibernateAccountRepository(QueryLoader queryLoader) {
+        this.findByAccountNumberHql = queryLoader.load("hql/accounts/find_by_account_number.hql");
+        this.findByStatusHql = queryLoader.load("hql/accounts/find_by_status.hql");
+        this.findByClientIdHql = queryLoader.load("hql/accounts/find_by_client_id.hql");
+        this.findByCurrencyHql = queryLoader.load("hql/accounts/find_by_currency.hql");
+        this.findByMinBalanceHql = queryLoader.load("hql/accounts/find_by_min_balance.hql");
+        this.getClientBalanceSummaryHql = queryLoader.load("hql/accounts/get_client_balance_summary.hql");
+        this.findRichClientsHql = queryLoader.load("hql/accounts/find_rich_clients.hql");
+        this.findAccountsWithTransfersHql = queryLoader.load("hql/accounts/find_accounts_with_transfers.hql");
+        this.updateBalanceHql = queryLoader.load("hql/accounts/update_balance.hql");
+        this.findLockedAccountStateHql = queryLoader.load("hql/accounts/find_locked_account_state.hql");
+        this.updateStatusHql = queryLoader.load("hql/accounts/update_status.hql");
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -44,12 +75,9 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(readOnly = true)
     public Optional<Account> findByAccountNumber(String accountNumber) {
-        String hql = """
-                FROM Account a
-                WHERE a.accountNumber = :accountNumber
-                """;
         return executeRead(session -> {
-            SelectionQuery<Account> query = session.createQuery(hql, Account.class);
+            SelectionQuery<Account> query = session.createQuery(
+                    findByAccountNumberHql, Account.class);
             query.setParameter("accountNumber", accountNumber);
             Account account = query.getSingleResultOrNull();
             if (account != null) {
@@ -62,13 +90,8 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Account> findAllByClientId(Long clientId) {
-        String hql = """
-                FROM Account a
-                JOIN FETCH a.client
-                WHERE a.client.id = :clientId
-                """;
         return executeRead(session -> {
-            SelectionQuery<Account> query = session.createQuery(hql, Account.class);
+            SelectionQuery<Account> query = session.createQuery(findByClientIdHql, Account.class);
             query.setParameter("clientId", clientId);
             return query.getResultList();
         });
@@ -77,17 +100,15 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Account> findActiveAccounts() {
-        String hql = """
-                FROM Account a
-                JOIN FETCH a.client
-                WHERE a.status = :status
-                """;
-        return executeRead(session -> {
-            SelectionQuery<Account> query = session.createQuery(hql, Account.class);
-            query.setParameter("status", AccountStatus.ACTIVE);
-            return query.getResultList();
-        });
+        return findByStatus(AccountStatus.ACTIVE);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Account> findBlockedAccounts() {
+        return findByStatus(AccountStatus.BLOCKED);
+    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -95,13 +116,8 @@ public class HibernateAccountRepository implements AccountRepository {
         if (amount == null) {
             throw new IllegalArgumentException("Сумма не может быть null");
         }
-        String hql = """
-                FROM Account a
-                JOIN FETCH a.client
-                WHERE a.balance > :amount
-                """;
         return executeRead(session -> {
-            SelectionQuery<Account> query = session.createQuery(hql, Account.class);
+            SelectionQuery<Account> query = session.createQuery(findByMinBalanceHql, Account.class);
             query.setParameter("amount", amount);
             return query.getResultList();
         });
@@ -113,29 +129,9 @@ public class HibernateAccountRepository implements AccountRepository {
         if (currency == null || currency.isBlank()) {
             throw new IllegalArgumentException("Валюта не может быть null или пустой строкой");
         }
-        String hql = """
-                FROM Account a
-                JOIN FETCH a.client
-                WHERE a.currency = :currency
-                """;
         return executeRead(session -> {
-            SelectionQuery<Account> query = session.createQuery(hql, Account.class);
+            SelectionQuery<Account> query = session.createQuery(findByCurrencyHql, Account.class);
             query.setParameter("currency", Currency.valueOf(currency));
-            return query.getResultList();
-        });
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Account> findBlockedAccounts() {
-        String hql = """
-                FROM Account a
-                JOIN FETCH a.client
-                WHERE a.status = :status
-                """;
-        return executeRead(session -> {
-            SelectionQuery<Account> query = session.createQuery(hql, Account.class);
-            query.setParameter("status", AccountStatus.BLOCKED);
             return query.getResultList();
         });
     }
@@ -145,12 +141,7 @@ public class HibernateAccountRepository implements AccountRepository {
     public void updateBalance(Long accountId, BigDecimal newBalance) {
         AccountBalanceValidator.validateForUpdate(accountId, newBalance);
         Session session = getTransactionalSession();
-        String hql = """
-                UPDATE Account a
-                SET a.balance = :newBalance
-                WHERE a.id = :accountId
-                """;
-        MutationQuery query = session.createMutationQuery(hql);
+        MutationQuery query = session.createMutationQuery(updateBalanceHql);
         query.setParameter("newBalance", newBalance);
         query.setParameter("accountId", accountId);
         int updateRows = query.executeUpdate();
@@ -177,7 +168,7 @@ public class HibernateAccountRepository implements AccountRepository {
         }
         // Read the locked row even when the entity was already cached in this session.
         Object[] lockedState = session.createQuery(
-                        "select a.status, a.balance, a.accountNumber from Account a where a.id = :accountId", Object[].class)
+                        findLockedAccountStateHql, Object[].class)
                 .setParameter("accountId", accountId)
                 .getSingleResultOrNull();
         if (lockedState == null) {
@@ -192,16 +183,7 @@ public class HibernateAccountRepository implements AccountRepository {
             throw new InvalidAccountStatusTransitionException("Баланс должен быть равен 0");
         }
 
-        String hql = """
-                UPDATE Account a
-                SET a.status = :status,
-                    a.closedAt = CASE
-                        WHEN :status = :closedStatus THEN COALESCE(a.closedAt, instant)
-                        ELSE a.closedAt
-                    END
-                WHERE a.id = :accountId
-                """;
-        MutationQuery query = session.createMutationQuery(hql);
+        MutationQuery query = session.createMutationQuery(updateStatusHql);
         query.setParameter("status", status);
         query.setParameter("closedStatus", AccountStatus.CLOSED);
         query.setParameter("accountId", accountId);
@@ -220,11 +202,8 @@ public class HibernateAccountRepository implements AccountRepository {
             throw new IllegalArgumentException("Номер счёта не может быть null или пустой строкой");
         }
         Session session = getTransactionalSession();
-        String hql = """
-                FROM Account a
-                WHERE a.accountNumber = :accountNumber
-                """;
-        SelectionQuery<Account> query = session.createQuery(hql, Account.class);
+        SelectionQuery<Account> query =
+                session.createQuery(findByAccountNumberHql, Account.class);
         query.setParameter("accountNumber", accountNumber);
         query.setHibernateLockMode(LockMode.PESSIMISTIC_WRITE);
         Account account = query.getSingleResultOrNull();
@@ -237,45 +216,19 @@ public class HibernateAccountRepository implements AccountRepository {
     @Override
     @Transactional(readOnly = true)
     public List<ClientBalanceSummary> getClientBalanceSummary() {
-        String hql = """
-                SELECT c.fullName,
-                COUNT(a.id) AS account_count,
-                COALESCE(SUM(a.balance), 0) AS total_balance,
-                CAST(ROUND(COALESCE(AVG(a.balance), 0), 2) AS BigDecimal) AS average_balance
-                FROM Client c
-                LEFT JOIN c.accounts a
-                GROUP BY c.id, c.fullName
-                """;
         return executeRead(session -> {
-            SelectionQuery<Object[]> query = session.createQuery(hql, Object[].class);
-            List<Object[]> rows = query.getResultList();
-            List<ClientBalanceSummary> summaries = new ArrayList<>();
-            for (Object[] row : rows) {
-                String fullName = (String) row[0];
-                long accountCount = (Long) row[1];
-                BigDecimal totalBalance = (BigDecimal) row[2];
-                BigDecimal averageBalance = (BigDecimal) row[3];
-                ClientBalanceSummary summary = new ClientBalanceSummary(fullName, accountCount,
-                        totalBalance, averageBalance);
-                summaries.add(summary);
-            }
-            return summaries;
+            SelectionQuery<ClientBalanceSummary> query =
+                    session.createQuery(
+                            getClientBalanceSummaryHql,
+                            ClientBalanceSummary.class
+                    );
+            return query.getResultList();
         });
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ClientBalanceSummary> findRichClients(BigDecimal minTotalBalance) {
-        String hql = """
-                SELECT c.fullName,
-                COUNT(a.id) AS account_count,
-                COALESCE(SUM(a.balance), 0) AS total_balance,
-                CAST(ROUND(COALESCE(AVG(a.balance), 0), 2) AS BigDecimal) AS average_balance
-                FROM Client c
-                LEFT JOIN c.accounts a
-                GROUP BY c.id, c.fullName
-                HAVING COALESCE(SUM(a.balance), 0) > :minTotalBalance
-                """;
         if (minTotalBalance == null) {
             throw new IllegalArgumentException("Минимальный баланс не может быть null");
         }
@@ -283,38 +236,20 @@ public class HibernateAccountRepository implements AccountRepository {
             throw new IllegalArgumentException("Минимальный баланс не может быть отрицательным");
         }
         return executeRead(session -> {
-            SelectionQuery<Object[]> query = session.createQuery(hql, Object[].class);
+            SelectionQuery<ClientBalanceSummary> query =
+                    session.createQuery(
+                            findRichClientsHql,
+                            ClientBalanceSummary.class);
             query.setParameter("minTotalBalance", minTotalBalance);
-            List<Object[]> rows = query.getResultList();
-            List<ClientBalanceSummary> summaries = new ArrayList<>();
-            for (Object[] objects : rows) {
-                String fullName = (String) objects[0];
-                long accountCount = (Long) objects[1];
-                BigDecimal totalBalance = (BigDecimal) objects[2];
-                BigDecimal averageBalance = (BigDecimal) objects[3];
-                ClientBalanceSummary summary = new ClientBalanceSummary(fullName, accountCount,
-                        totalBalance, averageBalance);
-                summaries.add(summary);
-            }
-            return summaries;
+            return query.getResultList();
         });
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<Account> findAccountsWithTransfers() {
-        String hql = """
-                FROM Account a
-                JOIN FETCH a.client
-                WHERE EXISTS (
-                      SELECT 1
-                      FROM Transfer t
-                      WHERE t.fromAccount.id = a.id
-                      OR t.toAccount.id = a.id
-                )
-                """;
         return executeRead(session -> {
-            SelectionQuery<Account> query = session.createQuery(hql, Account.class);
+            SelectionQuery<Account> query = session.createQuery(findAccountsWithTransfersHql, Account.class);
             return query.getResultList();
         });
     }
@@ -324,6 +259,14 @@ public class HibernateAccountRepository implements AccountRepository {
             throw new IllegalStateException("Spring-транзакция не активна");
         }
         return entityManager.unwrap(Session.class);
+    }
+
+    private List<Account> findByStatus(AccountStatus status) {
+        return executeRead(session -> {
+            SelectionQuery<Account> query = session.createQuery(findByStatusHql, Account.class);
+            query.setParameter("status", status);
+            return query.getResultList();
+        });
     }
 
     private <T> T executeRead(Function<Session, T> action) {
