@@ -1,27 +1,50 @@
 package german.dev.dao.hibernate;
 
+import german.dev.config.PersistenceModes;
 import german.dev.domain.Transfer;
 import german.dev.domain.TransferStatus;
 import german.dev.repository.TransferRepository;
+import german.dev.util.QueryLoader;
 import german.dev.validation.TransferValidator;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.hibernate.Session;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.function.Function;
 
+@Repository
+@Profile(PersistenceModes.HIBERNATE)
 public class HibernateTransferRepository implements TransferRepository {
-
-    private final TransferValidator transferValidator;
 
     @PersistenceContext
     private EntityManager entityManager;
 
-    public HibernateTransferRepository(TransferValidator transferValidator) {
+    private final TransferValidator transferValidator;
+    private final String findByAccountIdHql;
+    private final String findOutgoingTransfersHql;
+    private final String findIncomingTransfersHql;
+    private final String findSuccessfulTransfersHql;
+    private final String findTransfersWithoutCommentHql;
+    private final String findLargeTransfersHql;
+    private final String getTotalOutgoingAmountHql;
+    private final String getTotalIncomingAmountHql;
+
+    public HibernateTransferRepository(TransferValidator transferValidator, QueryLoader queryLoader) {
         this.transferValidator = transferValidator;
+        this.findByAccountIdHql = queryLoader.load("hql/transfers/find_by_account_id.hql");
+        this.findOutgoingTransfersHql = queryLoader.load("hql/transfers/find_outgoing_transfers.hql");
+        this.findIncomingTransfersHql = queryLoader.load("hql/transfers/find_incoming_transfers.hql");
+        this.findSuccessfulTransfersHql = queryLoader.load("hql/transfers/find_successful_transfers.hql");
+        this.findTransfersWithoutCommentHql = queryLoader.load("hql/transfers/find_transfers_without_comment.hql");
+        this.findLargeTransfersHql = queryLoader.load("hql/transfers/find_large_transfers.hql");
+        this.getTotalOutgoingAmountHql = queryLoader.load("hql/transfers/get_total_outgoing_amount.hql");
+        this.getTotalIncomingAmountHql = queryLoader.load("hql/transfers/get_total_incoming_amount.hql");
     }
 
     @Override
@@ -41,17 +64,8 @@ public class HibernateTransferRepository implements TransferRepository {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-
-        String hql = """
-                SELECT t
-                FROM Transfer t
-                JOIN FETCH t.fromAccount
-                JOIN FETCH t.toAccount
-                WHERE t.fromAccount.id = :accountId OR t.toAccount.id = :accountId
-                ORDER BY t.createdAt DESC
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, Transfer.class)
+            return session.createQuery(findByAccountIdHql, Transfer.class)
                     .setParameter("accountId", accountId)
                     .getResultList();
         });
@@ -63,18 +77,9 @@ public class HibernateTransferRepository implements TransferRepository {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-
-        String hql = """
-                SELECT t
-                FROM Transfer t
-                JOIN FETCH t.fromAccount
-                JOIN FETCH t.toAccount
-                WHERE t.fromAccount.id = :accountId
-                ORDER BY t.createdAt DESC
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, Transfer.class)
-                    .setParameter("accountId", accountId)
+            return session.createQuery(findOutgoingTransfersHql, Transfer.class)
+                    .setParameter("status", TransferStatus.SUCCESS)
                     .getResultList();
         });
     }
@@ -85,17 +90,8 @@ public class HibernateTransferRepository implements TransferRepository {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-
-        String hql = """
-                SELECT t
-                FROM Transfer t
-                JOIN FETCH t.fromAccount
-                JOIN FETCH t.toAccount
-                WHERE t.toAccount.id = :accountId
-                ORDER BY t.createdAt DESC
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, Transfer.class)
+            return session.createQuery(findIncomingTransfersHql, Transfer.class)
                     .setParameter("accountId", accountId)
                     .getResultList();
         });
@@ -104,16 +100,8 @@ public class HibernateTransferRepository implements TransferRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Transfer> findSuccessfulTransfers() {
-        String hql = """
-                SELECT t
-                FROM Transfer t
-                JOIN FETCH t.fromAccount
-                JOIN FETCH t.toAccount
-                WHERE t.status = :status
-                ORDER BY t.createdAt DESC
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, Transfer.class)
+            return session.createQuery(findSuccessfulTransfersHql, Transfer.class)
                     .setParameter("status", TransferStatus.SUCCESS)
                     .getResultList();
         });
@@ -125,15 +113,8 @@ public class HibernateTransferRepository implements TransferRepository {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-
-        String hql = """
-                SELECT COALESCE(SUM(t.amount), 0)
-                FROM Transfer t
-                WHERE t.fromAccount.id = :accountId
-                  AND t.status = :status
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, BigDecimal.class)
+            return session.createQuery(getTotalOutgoingAmountHql, BigDecimal.class)
                     .setParameter("accountId", accountId)
                     .setParameter("status", TransferStatus.SUCCESS)
                     .getSingleResult();
@@ -146,15 +127,8 @@ public class HibernateTransferRepository implements TransferRepository {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-
-        String hql = """
-                SELECT COALESCE(SUM(t.amount), 0)
-                FROM Transfer t
-                WHERE t.toAccount.id = :accountId
-                  AND t.status = :status
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, BigDecimal.class)
+            return session.createQuery(getTotalIncomingAmountHql, BigDecimal.class)
                     .setParameter("accountId", accountId)
                     .setParameter("status", TransferStatus.SUCCESS)
                     .getSingleResult();
@@ -164,16 +138,8 @@ public class HibernateTransferRepository implements TransferRepository {
     @Override
     @Transactional(readOnly = true)
     public List<Transfer> findTransfersWithoutComment() {
-        String hql = """
-                SELECT t
-                FROM Transfer t
-                JOIN FETCH t.fromAccount
-                JOIN FETCH t.toAccount
-                WHERE t.comment IS NULL
-                ORDER BY t.createdAt DESC
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, Transfer.class).getResultList();
+            return session.createQuery(findTransfersWithoutCommentHql, Transfer.class).getResultList();
         });
     }
 
@@ -186,17 +152,8 @@ public class HibernateTransferRepository implements TransferRepository {
         if (minAmount.signum() < 0) {
             throw new IllegalArgumentException("Сумма не может быть отрицательной");
         }
-
-        String hql = """
-                SELECT t
-                FROM Transfer t
-                JOIN FETCH t.fromAccount
-                JOIN FETCH t.toAccount
-                WHERE t.amount > :minAmount
-                ORDER BY t.createdAt DESC
-                """;
         return executeRead(session -> {
-            return session.createQuery(hql, Transfer.class)
+            return session.createQuery(findLargeTransfersHql, Transfer.class)
                     .setParameter("minAmount", minAmount)
                     .getResultList();
         });
