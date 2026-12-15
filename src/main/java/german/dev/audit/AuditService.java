@@ -36,6 +36,22 @@ public class AuditService {
         saveEvent(eventType, entityType, entityId, accountNumber, message, false);
     }
 
+    public Page<AuditEvent> findAll(Pageable pageable) {
+        return auditRepository.findAll(pageable);
+    }
+
+    public List<AuditEvent> findByAccountNumber(String accountNumber) {
+        return auditRepository.findByAccountNumber(accountNumber);
+    }
+
+    public List<AuditEvent> findFailedEvents() {
+        return auditRepository.findFailedEvents();
+    }
+
+    public Page<AuditEvent> findByEventType(AuditEventType eventType, Pageable pageable) {
+        return auditRepository.findByEventType(eventType, pageable);
+    }
+
     private void saveEvent(AuditEventType eventType, String entityType, Long entityId,
                            String accountNumber, String message, boolean success) {
         String auditAccountNumber = accountNumber;
@@ -46,25 +62,5 @@ public class AuditService {
                 success, LocalDateTime.now(ZoneOffset.UTC));
         log.debug("Сохраняем событие аудита {} для {} {}", eventType, entityType, entityId);
         auditRepository.save(event);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<AuditEvent> findAll(Pageable pageable) {
-        return auditRepository.findAll(pageable);
-    }
-
-    @Transactional(readOnly = true)
-    public List<AuditEvent> findByAccountNumber(String accountNumber) {
-        return auditRepository.findByAccountNumber(accountNumber);
-    }
-
-    @Transactional(readOnly = true)
-    public List<AuditEvent> findFailedEvents() {
-        return auditRepository.findFailedEvents();
-    }
-
-    @Transactional(readOnly = true)
-    public Page<AuditEvent> findByEventType(AuditEventType eventType, Pageable pageable) {
-        return auditRepository.findByEventType(eventType, pageable);
     }
 }

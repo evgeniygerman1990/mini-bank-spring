@@ -9,10 +9,13 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Repository
+@Transactional(readOnly = true)
 @Profile(PersistenceModes.HIBERNATE)
 @RequiredArgsConstructor
 public class JpaAuditRepository implements AuditRepository {
@@ -20,6 +23,7 @@ public class JpaAuditRepository implements AuditRepository {
     private final AuditEventRepository auditEventRepository;
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public void save(AuditEvent event) {
         auditEventRepository.save(event);
     }

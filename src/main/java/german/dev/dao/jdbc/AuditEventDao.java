@@ -63,6 +63,7 @@ public class AuditEventDao implements AuditRepository {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Page<AuditEvent> findAll(Pageable pageable) {
         List<AuditEvent> content = namedParameterJdbcOperations.query(
                 findAllSql,
