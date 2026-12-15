@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
@@ -57,6 +59,7 @@ public class TransferDao implements TransferRepository {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public Transfer save(Transfer transfer) {
         transferValidator.validateForSave(transfer);
 

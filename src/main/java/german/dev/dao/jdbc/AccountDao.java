@@ -16,7 +16,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcOperations;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -104,6 +105,7 @@ public class AccountDao implements AccountRepository {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public void updateBalance(Long accountId, BigDecimal newBalance) {
         AccountBalanceValidator.validateForUpdate(accountId, newBalance);
 
@@ -114,6 +116,7 @@ public class AccountDao implements AccountRepository {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public AccountStatusUpdateResult updateStatus(Long accountId, AccountStatus status) {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
@@ -145,12 +148,10 @@ public class AccountDao implements AccountRepository {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public Optional<Account> findByAccountNumberForUpdate(String accountNumber) {
         if (accountNumber == null || accountNumber.isBlank()) {
             throw new IllegalArgumentException("Номер счёта не может быть null или пустой строкой");
-        }
-        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
-            throw new IllegalStateException("Spring-транзакция не активна");
         }
         List<Account> accounts = namedParameterJdbcOperations.query(findByAccountNumberForUpdateSql, Map.of("accountNumber", accountNumber), accountRowMapper);
         return DataAccessUtils.optionalResult(accounts);
