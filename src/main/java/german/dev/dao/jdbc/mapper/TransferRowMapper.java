@@ -1,6 +1,8 @@
 package german.dev.dao.jdbc.mapper;
 
+import german.dev.config.PersistenceModes;
 import german.dev.domain.*;
+import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
@@ -11,6 +13,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 
 @Component
+@Profile(PersistenceModes.JDBC)
 public class TransferRowMapper implements RowMapper<Transfer> {
 
     @Override

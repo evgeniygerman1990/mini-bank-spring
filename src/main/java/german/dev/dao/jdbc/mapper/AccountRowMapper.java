@@ -1,10 +1,12 @@
 package german.dev.dao.jdbc.mapper;
 
+import german.dev.config.PersistenceModes;
 import german.dev.domain.Account;
 import german.dev.domain.AccountStatus;
 import german.dev.domain.Client;
 import german.dev.domain.Currency;
 import lombok.Builder;
+import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
@@ -15,6 +17,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 
 @Component
+@Profile(PersistenceModes.JDBC)
 public class AccountRowMapper implements RowMapper<Account> {
 
     @Override

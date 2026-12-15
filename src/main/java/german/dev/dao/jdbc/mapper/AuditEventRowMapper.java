@@ -2,6 +2,8 @@ package german.dev.dao.jdbc.mapper;
 
 import german.dev.audit.AuditEvent;
 import german.dev.audit.AuditEventType;
+import german.dev.config.PersistenceModes;
+import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
@@ -10,6 +12,7 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 
 @Component
+@Profile(PersistenceModes.JDBC)
 public class AuditEventRowMapper implements RowMapper<AuditEvent> {
 
     @Override

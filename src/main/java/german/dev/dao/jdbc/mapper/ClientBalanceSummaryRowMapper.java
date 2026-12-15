@@ -1,6 +1,8 @@
 package german.dev.dao.jdbc.mapper;
 
+import german.dev.config.PersistenceModes;
 import german.dev.repository.dto.ClientBalanceSummary;
+import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 
@@ -9,6 +11,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 @Component
+@Profile(PersistenceModes.JDBC)
 public class ClientBalanceSummaryRowMapper implements RowMapper<ClientBalanceSummary> {
 
     @Override
