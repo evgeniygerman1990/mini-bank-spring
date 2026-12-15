@@ -1,6 +1,6 @@
 package german.dev.audit;
 
-import german.dev.dao.springdata.AuditEventRepository;
+import german.dev.repository.AuditRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,10 +18,10 @@ public class AuditService {
 
     private static final int MAX_ACCOUNT_NUMBER_LENGTH = 50;
 
-    private final AuditEventRepository auditEventRepository;
+    private final AuditRepository auditRepository;
 
-    public AuditService(AuditEventRepository auditEventRepository) {
-        this.auditEventRepository = auditEventRepository;
+    public AuditService(AuditRepository auditRepository) {
+        this.auditRepository = auditRepository;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
@@ -45,26 +45,26 @@ public class AuditService {
         var event = new AuditEvent(eventType, entityType, entityId, auditAccountNumber, message,
                 success, LocalDateTime.now(ZoneOffset.UTC));
         log.debug("Сохраняем событие аудита {} для {} {}", eventType, entityType, entityId);
-        auditEventRepository.save(event);
+        auditRepository.save(event);
     }
 
     @Transactional(readOnly = true)
     public Page<AuditEvent> findAll(Pageable pageable) {
-        return auditEventRepository.findAllByOrderByCreatedAtDescIdDesc(pageable);
+        return auditRepository.findAll(pageable);
     }
 
     @Transactional(readOnly = true)
     public List<AuditEvent> findByAccountNumber(String accountNumber) {
-        return auditEventRepository.findByAccountNumberOrderByCreatedAtDescIdDesc(accountNumber);
+        return auditRepository.findByAccountNumber(accountNumber);
     }
 
     @Transactional(readOnly = true)
     public List<AuditEvent> findFailedEvents() {
-        return auditEventRepository.findBySuccessFalseOrderByCreatedAtDescIdDesc();
+        return auditRepository.findFailedEvents();
     }
 
     @Transactional(readOnly = true)
     public Page<AuditEvent> findByEventType(AuditEventType eventType, Pageable pageable) {
-        return auditEventRepository.findByEventTypeOrderByCreatedAtDescIdDesc(eventType, pageable);
+        return auditRepository.findByEventType(eventType, pageable);
     }
 }

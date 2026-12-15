@@ -1,6 +1,7 @@
 package german.dev.audit;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -48,5 +49,31 @@ public class AuditEvent {
         this.message = message;
         this.success = success;
         this.createdAt = createdAt;
+    }
+
+    @Builder(builderMethodName = "fromDatabaseBuilder")
+    public static AuditEvent fromDatabase(
+            Long id,
+            AuditEventType eventType,
+            String entityType,
+            Long entityId,
+            String accountNumber,
+            String message,
+            boolean success,
+            LocalDateTime createdAt) {
+
+        AuditEvent event = new AuditEvent(
+                eventType,
+                entityType,
+                entityId,
+                accountNumber,
+                message,
+                success,
+                createdAt
+        );
+
+        event.id = id;
+
+        return event;
     }
 }
