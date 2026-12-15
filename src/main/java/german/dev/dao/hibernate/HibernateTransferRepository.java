@@ -16,10 +16,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.function.Function;
 
 @Repository
 @Profile(PersistenceModes.HIBERNATE)
+@Transactional(readOnly = true)
 public class HibernateTransferRepository implements TransferRepository {
 
     @PersistenceContext
@@ -52,99 +52,84 @@ public class HibernateTransferRepository implements TransferRepository {
     public Transfer save(Transfer transfer) {
         transferValidator.validateForSave(transfer);
 
-        Session session = getTransactionalSession();
+        Session session = getSession();
 
         session.persist(transfer);
         return transfer;
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Transfer> findByAccountId(Long accountId) {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-        return executeRead(session -> {
-            return session.createQuery(findByAccountIdHql, Transfer.class)
-                    .setParameter("accountId", accountId)
-                    .getResultList();
-        });
+        Session session = getSession();
+        return session.createQuery(findByAccountIdHql, Transfer.class)
+                .setParameter("accountId", accountId)
+                .getResultList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Transfer> findOutgoingTransfers(Long accountId) {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-        return executeRead(session -> {
-            return session.createQuery(findOutgoingTransfersHql, Transfer.class)
-                    .setParameter("status", TransferStatus.SUCCESS)
-                    .getResultList();
-        });
+        Session session = getSession();
+        return session.createQuery(findOutgoingTransfersHql, Transfer.class)
+                .setParameter("accountId", accountId)
+                .getResultList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Transfer> findIncomingTransfers(Long accountId) {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-        return executeRead(session -> {
-            return session.createQuery(findIncomingTransfersHql, Transfer.class)
-                    .setParameter("accountId", accountId)
-                    .getResultList();
-        });
+        Session session = getSession();
+        return session.createQuery(findIncomingTransfersHql, Transfer.class)
+                .setParameter("accountId", accountId)
+                .getResultList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Transfer> findSuccessfulTransfers() {
-        return executeRead(session -> {
-            return session.createQuery(findSuccessfulTransfersHql, Transfer.class)
-                    .setParameter("status", TransferStatus.SUCCESS)
-                    .getResultList();
-        });
+        Session session = getSession();
+        return session.createQuery(findSuccessfulTransfersHql, Transfer.class)
+                .setParameter("status", TransferStatus.SUCCESS)
+                .getResultList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public BigDecimal getTotalOutgoingAmount(Long accountId) {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-        return executeRead(session -> {
-            return session.createQuery(getTotalOutgoingAmountHql, BigDecimal.class)
-                    .setParameter("accountId", accountId)
-                    .setParameter("status", TransferStatus.SUCCESS)
-                    .getSingleResult();
-        });
+        Session session = getSession();
+        return session.createQuery(getTotalOutgoingAmountHql, BigDecimal.class)
+                .setParameter("accountId", accountId)
+                .setParameter("status", TransferStatus.SUCCESS)
+                .getSingleResult();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public BigDecimal getTotalIncomingAmount(Long accountId) {
         if (accountId == null) {
             throw new IllegalArgumentException("ID счёта не может быть null");
         }
-        return executeRead(session -> {
-            return session.createQuery(getTotalIncomingAmountHql, BigDecimal.class)
-                    .setParameter("accountId", accountId)
-                    .setParameter("status", TransferStatus.SUCCESS)
-                    .getSingleResult();
-        });
+        Session session = getSession();
+        return session.createQuery(getTotalIncomingAmountHql, BigDecimal.class)
+                .setParameter("accountId", accountId)
+                .setParameter("status", TransferStatus.SUCCESS)
+                .getSingleResult();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Transfer> findTransfersWithoutComment() {
-        return executeRead(session -> {
-            return session.createQuery(findTransfersWithoutCommentHql, Transfer.class).getResultList();
-        });
+        Session session = getSession();
+        return session.createQuery(findTransfersWithoutCommentHql, Transfer.class).getResultList();
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<Transfer> findLargeTransfers(BigDecimal minAmount) {
         if (minAmount == null) {
             throw new IllegalArgumentException("Сумма перевода отсутствует");
@@ -152,21 +137,13 @@ public class HibernateTransferRepository implements TransferRepository {
         if (minAmount.signum() < 0) {
             throw new IllegalArgumentException("Сумма не может быть отрицательной");
         }
-        return executeRead(session -> {
-            return session.createQuery(findLargeTransfersHql, Transfer.class)
-                    .setParameter("minAmount", minAmount)
-                    .getResultList();
-        });
+        Session session = getSession();
+        return session.createQuery(findLargeTransfersHql, Transfer.class)
+                .setParameter("minAmount", minAmount)
+                .getResultList();
     }
 
-    private Session getTransactionalSession() {
-        if (!entityManager.isJoinedToTransaction()) {
-            throw new IllegalStateException("Spring-транзакция не активна");
-        }
+    private Session getSession() {
         return entityManager.unwrap(Session.class);
-    }
-
-    private <T> T executeRead(Function<Session, T> action) {
-        return action.apply(getTransactionalSession());
     }
 }
