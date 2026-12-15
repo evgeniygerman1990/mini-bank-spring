@@ -47,18 +47,22 @@ public class AuditService {
         log.debug("Сохраняем событие аудита {} для {} {}", eventType, entityType, entityId);
         auditEventRepository.save(event);
     }
+
     @Transactional(readOnly = true)
     public Page<AuditEvent> findAll(Pageable pageable) {
         return auditEventRepository.findAllByOrderByCreatedAtDescIdDesc(pageable);
     }
+
     @Transactional(readOnly = true)
     public List<AuditEvent> findByAccountNumber(String accountNumber) {
         return auditEventRepository.findByAccountNumberOrderByCreatedAtDescIdDesc(accountNumber);
     }
+
     @Transactional(readOnly = true)
     public List<AuditEvent> findFailedEvents() {
         return auditEventRepository.findBySuccessFalseOrderByCreatedAtDescIdDesc();
     }
+
     @Transactional(readOnly = true)
     public Page<AuditEvent> findByEventType(AuditEventType eventType, Pageable pageable) {
         return auditEventRepository.findByEventTypeOrderByCreatedAtDescIdDesc(eventType, pageable);

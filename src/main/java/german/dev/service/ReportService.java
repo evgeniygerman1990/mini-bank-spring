@@ -32,17 +32,17 @@ public class ReportService {
     }
 
     public void printClientAccountsReport(Long clientId) {
-        if(clientId == null) {
+        if (clientId == null) {
             throw new IllegalArgumentException("ID клиента не может быть null");
         }
         List<Account> accounts = accountRepository.findAllByClientId(clientId);
-        if(accounts.isEmpty()) {
+        if (accounts.isEmpty()) {
             System.out.println("У клиента нет счетов");
             return;
         }
         String clientName = accounts.getFirst().getClient().getFullName();
         System.out.println("Клиент: " + clientName);
-        for(Account account : accounts) {
+        for (Account account : accounts) {
             System.out.println("Номер счёта: " + account.getAccountNumber());
             System.out.println("Валюта: " + account.getCurrency());
             System.out.println("Баланс: " + formatMoney(account.getBalance()));
@@ -52,19 +52,19 @@ public class ReportService {
     }
 
     public void printAccountTransferHistory(String accountNumber) {
-        if(accountNumber == null || accountNumber.isBlank()) {
+        if (accountNumber == null || accountNumber.isBlank()) {
             throw new IllegalArgumentException("Номер счёта не может быть null или пустой строкой");
         }
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException("Счёт не найден"));
         List<Transfer> transfers = transferRepository.findByAccountId(account.getId());
-        if(transfers.isEmpty()) {
+        if (transfers.isEmpty()) {
             System.out.println("По данному счёту переводов нет");
             return;
         }
-        for(Transfer transfer : transfers) {
+        for (Transfer transfer : transfers) {
             String operationType;
-            if(transfer.getFromAccount().getId().equals(account.getId())) {
+            if (transfer.getFromAccount().getId().equals(account.getId())) {
                 operationType = "OUTCOME";
             } else {
                 operationType = "INCOME";
@@ -75,7 +75,7 @@ public class ReportService {
             System.out.println("Счёт получателя: " + transfer.getToAccount().getAccountNumber());
             System.out.println("Сумма перевода: " + formatMoney(transfer.getAmount()));
             System.out.println("Статус перевода: " + transfer.getStatus());
-            if(transfer.getComment() == null) {
+            if (transfer.getComment() == null) {
                 System.out.println("Комментарий: отсутствует");
             } else {
                 System.out.println("Комментарий: " + transfer.getComment());
@@ -86,7 +86,7 @@ public class ReportService {
 
     public void printClientBalanceSummary() {
         List<ClientBalanceSummary> summaries = accountRepository.getClientBalanceSummary();
-        if(summaries.isEmpty()) {
+        if (summaries.isEmpty()) {
             System.out.println("Данные о клиентах отсутствуют");
             return;
         }
@@ -100,18 +100,18 @@ public class ReportService {
     }
 
     public void printRichClients(BigDecimal minTotalBalance) {
-        if(minTotalBalance == null) {
+        if (minTotalBalance == null) {
             throw new IllegalArgumentException("Минимальный баланс не может быть null");
         }
-        if(minTotalBalance.compareTo(BigDecimal.ZERO) < 0) {
+        if (minTotalBalance.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Минимальный баланс не может быть отрицательным");
         }
         List<ClientBalanceSummary> richClients = accountRepository.findRichClients(minTotalBalance);
-        if(richClients.isEmpty()) {
+        if (richClients.isEmpty()) {
             System.out.println("Клиенты с указанным балансом не найдены");
             return;
         }
-        for(ClientBalanceSummary richClient : richClients) {
+        for (ClientBalanceSummary richClient : richClients) {
             System.out.println("ФИО клиента: " + richClient.fullName());
             System.out.println("Количество счетов клиента: " + richClient.accountCount());
             System.out.println("Сумма денег на всех счетах: " + formatMoney(richClient.totalBalance()));
@@ -122,7 +122,7 @@ public class ReportService {
 
     public void printAccountsWithTransfers() {
         List<Account> accounts = accountRepository.findAccountsWithTransfers();
-        if(accounts.isEmpty()) {
+        if (accounts.isEmpty()) {
             System.out.println("Счета с переводами не найдены");
             return;
         }
@@ -135,7 +135,6 @@ public class ReportService {
         }
     }
 
-    @Transactional(readOnly = true)
     public ClientAccountsReportResponse getClientAccountsReport(Long clientId) {
         log.info("Запрошен отчёт по счетам клиента");
         List<Account> accounts = accountRepository.findAllByClientId(clientId);
@@ -171,7 +170,6 @@ public class ReportService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
     public List<ClientBalanceSummaryResponse> getClientBalanceSummary() {
         log.info("Запрошена сводка балансов клиентов");
         return accountRepository.getClientBalanceSummary().stream()
@@ -184,7 +182,6 @@ public class ReportService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
     public List<RichClientResponse> getRichClients(BigDecimal minTotalBalance) {
         log.info("Запрошен отчёт по клиентам с балансом выше порога");
         return accountRepository.findRichClients(minTotalBalance).stream()
@@ -197,7 +194,6 @@ public class ReportService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
     public List<AccountResponse> getAccountsWithTransfers() {
         log.info("Запрошен отчёт по счетам с переводами");
         return accountRepository.findAccountsWithTransfers().stream()

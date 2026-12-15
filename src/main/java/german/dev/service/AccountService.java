@@ -26,7 +26,6 @@ public class AccountService {
         this.eventPublisher = eventPublisher;
     }
 
-    @Transactional(readOnly = true)
     public Account findById(Long id) {
         return accountRepository.findById(id)
                 .orElseThrow(() -> new AccountNotFoundException("Счёт не найден"));
@@ -42,32 +41,26 @@ public class AccountService {
         }
     }
 
-    @Transactional(readOnly = true)
     public List<Account> findActiveAccounts() {
         return accountRepository.findActiveAccounts();
     }
 
-    @Transactional(readOnly = true)
     public List<Account> findBlockedAccounts() {
         return accountRepository.findBlockedAccounts();
     }
 
-    @Transactional(readOnly = true)
     public List<Account> findAllByClientId(Long clientId) {
         return accountRepository.findAllByClientId(clientId);
     }
 
-    @Transactional(readOnly = true)
     public List<Account> findAccountsByCurrency(Currency currency) {
         return accountRepository.findAccountsByCurrency(currency.name());
     }
 
-    @Transactional(readOnly = true)
     public List<Account> findAccountsWithBalanceGreaterThan(BigDecimal minBalance) {
         return accountRepository.findAccountsWithBalanceGreaterThan(minBalance);
     }
 
-    @Transactional(readOnly = true)
     public Account findByAccountNumber(String accountNumber) {
         return accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new AccountNotFoundException("Счёт не найден"));
