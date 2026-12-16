@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.Builder;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -17,6 +20,7 @@ import static german.dev.validation.MoneyLimits.UPPER_BOUND_EXCLUSIVE_VALUE;
 @Entity
 @Table(name = "transfers")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Transfer {
 
     @Id
@@ -49,9 +53,6 @@ public class Transfer {
     private Instant createdAt;
 
     private String comment;
-
-    protected Transfer() {
-    }
 
     public Transfer(Account fromAccount, Account toAccount, BigDecimal amount, String comment) {
         if (fromAccount == null || toAccount == null || amount == null) {
@@ -111,6 +112,7 @@ public class Transfer {
         this.createdAt = createdAt;
     }
 
+    @Builder(builderMethodName = "fromDatabaseBuilder")
     public static Transfer fromDatabase(
             Long id,
             Account fromAccount,

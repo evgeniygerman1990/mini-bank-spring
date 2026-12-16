@@ -29,15 +29,15 @@ public class TransferRowMapper implements RowMapper<Transfer> {
                 "created_at", OffsetDateTime.class
         ).toInstant();
 
-        return Transfer.fromDatabase(
-                transferId,
-                fromAccount,
-                toAccount,
-                transferAmount,
-                transferStatus,
-                transferComment,
-                transferCreatedAt
-        );
+        return Transfer.fromDatabaseBuilder()
+                .id(transferId)
+                .fromAccount(fromAccount)
+                .toAccount(toAccount)
+                .amount(transferAmount)
+                .status(transferStatus)
+                .comment(transferComment)
+                .createdAt(transferCreatedAt)
+                .build();
     }
 
     private Account mapAccount(ResultSet rs, String prefix) throws SQLException {

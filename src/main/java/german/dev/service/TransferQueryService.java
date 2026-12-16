@@ -3,21 +3,18 @@ package german.dev.service;
 import german.dev.dto.TransferResponse;
 import german.dev.mapper.TransferMapper;
 import german.dev.repository.TransferRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class TransferQueryService {
 
     private final TransferRepository transferRepository;
     private final TransferMapper transferMapper;
-
-    public TransferQueryService(TransferRepository transferRepository, TransferMapper transferMapper) {
-        this.transferRepository = transferRepository;
-        this.transferMapper = transferMapper;
-    }
 
     public List<TransferResponse> findByAccountId(Long accountId) {
         return transferRepository.findByAccountId(accountId).stream()

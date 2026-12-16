@@ -5,6 +5,7 @@ import german.dev.dto.AccountResponse;
 import german.dev.dto.UpdateAccountStatusRequest;
 import german.dev.mapper.AccountMapper;
 import german.dev.service.AccountService;
+import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.extern.slf4j.Slf4j;
@@ -16,16 +17,12 @@ import java.util.List;
 
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/accounts")
 public class AccountController {
 
     private final AccountService accountService;
     private final AccountMapper accountMapper;
-
-    public AccountController(AccountService accountService, AccountMapper accountMapper) {
-        this.accountService = accountService;
-        this.accountMapper = accountMapper;
-    }
 
     @GetMapping("/id/{id}")
     public AccountResponse findById(@PathVariable("id") Long id) {

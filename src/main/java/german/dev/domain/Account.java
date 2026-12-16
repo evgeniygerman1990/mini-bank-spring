@@ -1,9 +1,12 @@
 package german.dev.domain;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,6 +16,7 @@ import java.util.List;
 @Entity
 @Table(name = "accounts")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Account {
 
     @Id
@@ -50,9 +54,6 @@ public class Account {
     @OneToMany(mappedBy = "toAccount")
     private List<Transfer> transfersTo = new ArrayList<>();
 
-    protected Account() {
-    }
-
     public Account(String accountNumber, Currency currency, Client client) {
         this.accountNumber = accountNumber;
         this.currency = currency;
@@ -73,14 +74,14 @@ public class Account {
             if (balance.signum() != 0) {
                 throw new IllegalStateException("Баланс должен быть равен 0");
             }
-                this.status = AccountStatus.CLOSED;
-                this.closedAt = Instant.now();
+            this.status = AccountStatus.CLOSED;
+            this.closedAt = Instant.now();
         }
     }
 
     @Builder(builderMethodName = "fromDatabaseBuilder")
-    public static Account fromDatabase (Long id, String accountNumber, Currency currency, BigDecimal balance,
-                                        AccountStatus status, Instant openedAt, Instant closedAt, Client client) {
+    public static Account fromDatabase(Long id, String accountNumber, Currency currency, BigDecimal balance,
+                                       AccountStatus status, Instant openedAt, Instant closedAt, Client client) {
         Account account = new Account(accountNumber, currency, client);
         account.id = id;
         account.balance = balance;

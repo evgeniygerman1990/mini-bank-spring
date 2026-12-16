@@ -11,7 +11,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class TransferLoggingListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void logSuccess(TransferSucceededEvent event) {
-        log.info("Перевод {} на сумму {} успешно выполнен",
-                event.transferId(), event.amount());
+        log.info("Перевод {} успешно выполнен", event.transferId());
     }
 }

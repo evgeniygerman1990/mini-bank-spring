@@ -4,6 +4,7 @@ import german.dev.dto.*;
 import german.dev.service.ReportService;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -11,14 +12,11 @@ import java.util.List;
 
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/reports")
 public class ReportController {
 
     private final ReportService reportService;
-
-    public ReportController(ReportService reportService) {
-        this.reportService = reportService;
-    }
 
     @GetMapping("/clients/{clientId}/accounts")
     public ClientAccountsReportResponse getClientAccountsReport(@PathVariable("clientId") Long clientId) {

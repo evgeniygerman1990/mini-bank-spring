@@ -8,6 +8,7 @@ import german.dev.service.TransferService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -15,17 +16,13 @@ import java.util.List;
 
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/transfers")
 public class TransferController {
 
     private final TransferService transferService;
 
     private final TransferQueryService transferQueryService;
-
-    public TransferController(TransferService transferService, TransferQueryService transferQueryService) {
-        this.transferService = transferService;
-        this.transferQueryService = transferQueryService;
-    }
 
     @PostMapping
     public TransferResultResponse createTransfer(@Valid @RequestBody TransferRequest request) {

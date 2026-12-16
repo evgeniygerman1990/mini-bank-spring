@@ -13,7 +13,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.sql.Types;
 import java.time.Instant;
@@ -38,12 +37,12 @@ public class TransferDao implements TransferRepository {
     private final String getTotalIncomingAmountSql;
     private final String saveSql;
 
-    public TransferDao(DataSource dataSource, TransferValidator transferValidator,
-                       NamedParameterJdbcOperations namedParameterJdbcOperations,
-                       TransferRowMapper transferRowMapper, QueryLoader queryLoader) {
-        if (dataSource == null) {
-            throw new IllegalArgumentException("DataSource не может быть null");
-        }
+    public TransferDao(
+            NamedParameterJdbcOperations namedParameterJdbcOperations,
+            TransferValidator transferValidator,
+            TransferRowMapper transferRowMapper,
+            QueryLoader queryLoader
+    ) {
         this.transferValidator = transferValidator;
         this.namedParameterJdbcOperations = namedParameterJdbcOperations;
         this.transferRowMapper = transferRowMapper;

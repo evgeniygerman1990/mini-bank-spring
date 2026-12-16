@@ -5,6 +5,7 @@ import german.dev.audit.AuditService;
 import german.dev.dto.AuditEventResponse;
 import german.dev.mapper.AuditEventMapper;
 import lombok.extern.slf4j.Slf4j;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -15,16 +16,12 @@ import java.util.List;
 
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/audit-events")
 public class AuditController {
 
     private final AuditService auditService;
     private final AuditEventMapper auditEventMapper;
-
-    public AuditController(AuditService auditService, AuditEventMapper auditEventMapper) {
-        this.auditService = auditService;
-        this.auditEventMapper = auditEventMapper;
-    }
 
     @GetMapping
     public PagedModel<AuditEventResponse> findAll(

@@ -1,9 +1,9 @@
 package german.dev.domain;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,6 +12,7 @@ import java.util.List;
 @Entity
 @Table(name = "clients")
 @Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Client {
 
     @Id
@@ -33,19 +34,17 @@ public class Client {
     @OneToMany(mappedBy = "client")
     private List<Account> accounts = new ArrayList<>();
 
-    public List<Account> getAccounts() {
-        return Collections.unmodifiableList(accounts);
-    }
-
-    protected Client () {
-    }
-
-    public Client (String fullName, String phone) {
+    public Client(String fullName, String phone) {
         this.fullName = fullName;
         this.phone = phone;
     }
 
-    public static Client fromDatabase (Long id, String fullName, String phone, Instant createdAt) {
+    public List<Account> getAccounts() {
+        return Collections.unmodifiableList(accounts);
+    }
+
+    @Builder(builderMethodName = "fromDatabaseBuilder")
+    public static Client fromDatabase(Long id, String fullName, String phone, Instant createdAt) {
         Client client = new Client(fullName, phone);
         client.id = id;
         client.createdAt = createdAt;

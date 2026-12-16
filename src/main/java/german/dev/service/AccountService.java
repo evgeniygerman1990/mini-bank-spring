@@ -6,6 +6,7 @@ import german.dev.domain.Currency;
 import german.dev.event.AccountStatusChangedEvent;
 import german.dev.exception.AccountNotFoundException;
 import german.dev.repository.AccountRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -16,15 +17,11 @@ import java.util.List;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AccountService {
 
     private final AccountRepository accountRepository;
     private final ApplicationEventPublisher eventPublisher;
-
-    public AccountService(AccountRepository accountRepository, ApplicationEventPublisher eventPublisher) {
-        this.accountRepository = accountRepository;
-        this.eventPublisher = eventPublisher;
-    }
 
     public Account findById(Long id) {
         return accountRepository.findById(id)

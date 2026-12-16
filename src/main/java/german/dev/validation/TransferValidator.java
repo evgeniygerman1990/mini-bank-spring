@@ -2,18 +2,17 @@ package german.dev.validation;
 
 import german.dev.domain.Transfer;
 import jakarta.validation.ConstraintViolation;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Set;
 
 @Component
+@RequiredArgsConstructor
 public final class TransferValidator {
 
     private final jakarta.validation.Validator validator;
 
-    public TransferValidator(jakarta.validation.Validator validator) {
-        this.validator = validator;
-    }
     public void validateForSave(Transfer transfer) {
         if (transfer == null) {
             throw new IllegalArgumentException("Перевод не может быть null");
@@ -23,7 +22,7 @@ public final class TransferValidator {
         }
         Set<ConstraintViolation<Transfer>> violations = validator.validate(transfer);
 
-        if(!violations.isEmpty()){
+        if (!violations.isEmpty()) {
             String errorMessage = violations.iterator().next().getMessage();
             throw new IllegalArgumentException(errorMessage);
         }

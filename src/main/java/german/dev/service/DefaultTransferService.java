@@ -9,6 +9,7 @@ import german.dev.event.TransferSucceededEvent;
 import german.dev.exception.*;
 import german.dev.repository.AccountRepository;
 import german.dev.repository.TransferRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -18,29 +19,17 @@ import java.math.BigDecimal;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class DefaultTransferService implements TransferService {
 
     private final AccountRepository accountRepository;
     private final TransferRepository transferRepository;
-    private final BigDecimal maxTransferAmount;
-    private final boolean allowSameCurrencyOnly;
+    private final BankProperties bankProperties;
     private final ApplicationEventPublisher eventPublisher;
-
-    public DefaultTransferService(AccountRepository accountRepository,
-                                  TransferRepository transferRepository,
-                                  BankProperties bankProperties,
-                                  ApplicationEventPublisher applicationEventPublisher) {
-        this.accountRepository = accountRepository;
-        this.transferRepository = transferRepository;
-        this.maxTransferAmount = bankProperties.getTransfer().getMaxAmount();
-        this.allowSameCurrencyOnly = bankProperties.getTransfer().isAllowSameCurrencyOnly();
-        this.eventPublisher = applicationEventPublisher;
-    }
 
     @Override
     @Transactional
     public void transfer(String fromAccountNumber, String toAccountNumber, BigDecimal amount, String comment) {
-        log.info("Запрошен перевод на сумму {}", amount);
         try {
             if (amount == null) {
                 throw new InvalidTransferException("Должна быть указана сумма перевода");
@@ -55,6 +44,7 @@ public class DefaultTransferService implements TransferService {
             if (amount.stripTrailingZeros().scale() > 2) {
                 throw new InvalidTransferException("Сумма перевода должна иметь не более двух знаков после запятой");
             }
+            BigDecimal maxTransferAmount = bankProperties.transfer().maxAmount();
             if (amount.compareTo(maxTransferAmount) > 0) {
                 throw new InvalidTransferException("Сумма перевода превышает установленный лимит " + maxTransferAmount.toPlainString());
             }
@@ -70,7 +60,10 @@ public class DefaultTransferService implements TransferService {
             performTransfer(fromAccountNumber, toAccountNumber, amount, comment);
         } catch (RuntimeException exception) {
             String reason = failureReason(exception);
-            log.warn("Перевод отклонён. Причина: {}", reason);
+
+            log.debug("Перевод отклонён. Тип исключения: {}",
+                    exception.getClass().getSimpleName());
+
             eventPublisher.publishEvent(new TransferFailedEvent(
                     fromAccountNumber, toAccountNumber, amount, reason));
             throw exception;
@@ -121,9 +114,11 @@ public class DefaultTransferService implements TransferService {
         if (toAccount.getStatus() != AccountStatus.ACTIVE) {
             throw new InvalidTransferException("Счёт получателя не активен");
         }
-        if (allowSameCurrencyOnly && fromAccount.getCurrency() != toAccount.getCurrency()) {
+        if (bankProperties.transfer().allowSameCurrencyOnly()
+                && fromAccount.getCurrency() != toAccount.getCurrency()) {
             throw new InvalidTransferException(
-                    "Переводы между счетами с разной валютой не поддерживаются");
+                    "Переводы между счетами с разной валютой не поддерживаются"
+            );
         }
         if (fromAccount.getBalance().compareTo(amount) < 0) {
             throw new NotEnoughMoneyException("Недостаточно средств на счёте");

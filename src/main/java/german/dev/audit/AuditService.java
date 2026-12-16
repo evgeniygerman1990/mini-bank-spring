@@ -1,6 +1,7 @@
 package german.dev.audit;
 
 import german.dev.repository.AuditRepository;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,15 +15,12 @@ import java.util.List;
 
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class AuditService {
 
     private static final int MAX_ACCOUNT_NUMBER_LENGTH = 50;
 
     private final AuditRepository auditRepository;
-
-    public AuditService(AuditRepository auditRepository) {
-        this.auditRepository = auditRepository;
-    }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void saveSuccessEvent(AuditEventType eventType, String entityType, Long entityId,
