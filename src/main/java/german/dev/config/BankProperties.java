@@ -1,8 +1,6 @@
 package german.dev.config;
 
-import german.dev.validation.MoneyLimits;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -23,11 +21,6 @@ public record BankProperties(
     public record Transfer(
             @NotNull(message = "Максимальная сумма перевода должна быть задана")
             @Positive(message = "Максимальная сумма перевода должна быть положительной")
-            @DecimalMax(
-                    value = MoneyLimits.UPPER_BOUND_EXCLUSIVE_VALUE,
-                    inclusive = false,
-                    message = "Максимальная сумма перевода превышает допустимый предел"
-            )
             BigDecimal maxAmount,
 
             @DefaultValue("true")
