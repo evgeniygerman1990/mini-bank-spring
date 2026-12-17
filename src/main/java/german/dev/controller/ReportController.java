@@ -1,11 +1,19 @@
 package german.dev.controller;
 
-import german.dev.dto.*;
+import german.dev.dto.AccountResponse;
+import german.dev.dto.AccountTransferHistoryResponse;
+import german.dev.dto.ClientAccountsReportResponse;
+import german.dev.dto.ClientBalanceSummaryResponse;
+import german.dev.dto.RichClientResponse;
 import german.dev.service.ReportService;
 import jakarta.validation.constraints.PositiveOrZero;
-import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
 import java.util.List;

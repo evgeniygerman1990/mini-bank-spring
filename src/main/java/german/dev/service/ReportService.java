@@ -1,7 +1,11 @@
 package german.dev.service;
 
 import german.dev.domain.Account;
-import german.dev.dto.*;
+import german.dev.dto.AccountResponse;
+import german.dev.dto.AccountTransferHistoryResponse;
+import german.dev.dto.ClientAccountsReportResponse;
+import german.dev.dto.ClientBalanceSummaryResponse;
+import german.dev.dto.RichClientResponse;
 import german.dev.exception.AccountNotFoundException;
 import german.dev.mapper.AccountMapper;
 import german.dev.repository.AccountRepository;

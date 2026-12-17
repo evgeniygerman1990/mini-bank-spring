@@ -5,7 +5,6 @@ import german.dev.domain.Account;
 import german.dev.domain.AccountStatus;
 import german.dev.domain.Client;
 import german.dev.domain.Currency;
-import lombok.Builder;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
