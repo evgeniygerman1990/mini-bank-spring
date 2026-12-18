@@ -53,9 +53,12 @@ public class TransferRowMapper implements RowMapper<Transfer> {
                 prefix + "client_created_at", OffsetDateTime.class
         ).toInstant();
 
-        Client client = Client.fromDatabase(
-                clientId, clientName, clientPhone, clientCreatedAt
-        );
+        Client client = Client.fromDatabaseBuilder()
+                .id(clientId)
+                .fullName(clientName)
+                .phone(clientPhone)
+                .createdAt(clientCreatedAt)
+                .build();
 
         long accountId = rs.getLong(prefix + "account_id");
         String accountNumber = rs.getString(prefix + "account_number");

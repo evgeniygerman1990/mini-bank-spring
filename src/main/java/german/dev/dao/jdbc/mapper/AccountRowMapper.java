@@ -36,7 +36,12 @@ public class AccountRowMapper implements RowMapper<Account> {
         String fullName = rs.getString("full_name");
         String phone = rs.getString("phone");
         Instant createdAt = rs.getObject("client_created_at", OffsetDateTime.class).toInstant();
-        Client client = Client.fromDatabase(clientId, fullName, phone, createdAt);
+        Client client = Client.fromDatabaseBuilder()
+                .id(clientId)
+                .fullName(fullName)
+                .phone(phone)
+                .createdAt(createdAt)
+                .build();
         return Account.fromDatabaseBuilder()
                 .id(accountId)
                 .accountNumber(accountNumberFromDb)
