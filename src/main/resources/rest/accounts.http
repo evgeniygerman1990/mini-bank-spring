@@ -1,0 +1,51 @@
+@baseUrl = http://localhost:8080
+@accountsPath = /api/v1/accounts
+@accountId = 2
+@accountNumber = 002
+@clientId = 1
+
+### Получение счёта по ID
+GET {{baseUrl}}{{accountsPath}}/id/{{accountId}}
+Accept: application/json
+
+### Получение счёта по номеру
+GET {{baseUrl}}{{accountsPath}}/{{accountNumber}}
+Accept: application/json
+
+### Активные счета
+GET {{baseUrl}}{{accountsPath}}/active
+Accept: application/json
+
+### Заблокированные счета
+GET {{baseUrl}}{{accountsPath}}/blocked
+Accept: application/json
+
+### Счета клиента
+GET {{baseUrl}}{{accountsPath}}/client/{{clientId}}
+Accept: application/json
+
+### Счета по валюте
+GET {{baseUrl}}{{accountsPath}}?currency=RUB
+Accept: application/json
+
+### Поиск по балансу
+GET {{baseUrl}}{{accountsPath}}/search?minBalance=100000
+Accept: application/json
+
+### Блокировка счёта (изменяет данные)
+PATCH {{baseUrl}}{{accountsPath}}/{{accountId}}/status
+Accept: application/json
+Content-Type: application/json
+
+{
+  "status": "BLOCKED"
+}
+
+### Разблокировка счёта (изменяет данные)
+PATCH {{baseUrl}}{{accountsPath}}/{{accountId}}/status
+Accept: application/json
+Content-Type: application/json
+
+{
+  "status": "ACTIVE"
+}

@@ -1,0 +1,125 @@
+@baseUrl = http://localhost:8080
+@transfersPath = /api/v1/transfers
+@accountId = 2
+@fromAccountNumber = 002
+@toAccountNumber = 004
+
+### Все переводы счёта
+GET {{baseUrl}}{{transfersPath}}/account/{{accountId}}
+Accept: application/json
+
+### Входящие переводы
+GET {{baseUrl}}{{transfersPath}}/account/{{}}accountId}}/incoming
+Accept: application/json
+
+### Исходящие переводы
+GET {{baseUrl}}{{transfersPath}}/account/{{}}accountId}}/outgoing
+Accept: application/json
+
+### Успешные переводы
+GET {{baseUrl}}{{transfersPath}}/successful
+Accept: application/json
+
+### Переводы без комментариев
+GET {{baseUrl}}{{transfersPath}}/without-comment
+Accept: application/json
+
+### Крупные переводы
+GET {{baseUrl}}{{transfersPath}}/large?minAmount=100000
+Accept: application/json
+
+### Перевод между счетами (изменяет данные)
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "{{fromAccountNumber}}",
+  "toAccountNumber": "{{toAccountNumber}}",
+  "amount": 100,
+  "comment": "Проверочный перевод"
+}
+
+### Перевод отрицательной суммы — ожидается отказ
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "{{fromAccountNumber}}",
+  "toAccountNumber": "{{toAccountNumber}}",
+  "amount": -100,
+  "comment": "Отрицательная сумма"
+}
+
+### Перевод самому себе — ожидается отказ
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "{{fromAccountNumber}}",
+  "toAccountNumber": "{{fromAccountNumber}}",
+  "amount": 100,
+  "comment": "Перевод самому себе"
+}
+
+### Превышение лимита — ожидается отказ
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "{{fromAccountNumber}}",
+  "toAccountNumber": "{{toAccountNumber}}",
+  "amount": 1000001,
+  "comment": "Превышение лимита"
+}
+
+### Недостаточно средств — ожидается отказ
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "{{fromAccountNumber}}",
+  "toAccountNumber": "{{toAccountNumber}}",
+  "amount": 900000,
+  "comment": "Недостаточно средств"
+}
+
+### Перевод между разными валютами — ожидается отказ
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "{{fromAccountNumber}}",
+  "toAccountNumber": "001",
+  "amount": 100,
+  "comment": "Разные валюты"
+}
+
+### Перевод с несуществующего счёта — ожидается отказ
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "99999",
+  "toAccountNumber": "{{toAccountNumber}}",
+  "amount": 100,
+  "comment": "Несуществующий счёт"
+}
+
+### Перевод с заблокированного счёта — ожидается отказ
+POST {{baseUrl}}{{transfersPath}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "fromAccountNumber": "005",
+  "toAccountNumber": "001",
+  "amount": 100,
+  "comment": "Заблокированный счёт"
+}

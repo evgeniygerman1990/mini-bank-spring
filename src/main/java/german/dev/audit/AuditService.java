@@ -1,0 +1,64 @@
+package german.dev.audit;
+
+import german.dev.repository.AuditRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.List;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AuditService {
+
+    private static final int MAX_ACCOUNT_NUMBER_LENGTH = 50;
+
+    private final AuditRepository auditRepository;
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void saveSuccessEvent(AuditEventType eventType, String entityType, Long entityId,
+                                 String accountNumber, String message) {
+        saveEvent(eventType, entityType, entityId, accountNumber, message, true);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void saveFailedEvent(AuditEventType eventType, String entityType, Long entityId,
+                                String accountNumber, String message) {
+        saveEvent(eventType, entityType, entityId, accountNumber, message, false);
+    }
+
+    public Page<AuditEvent> findAll(Pageable pageable) {
+        return auditRepository.findAll(pageable);
+    }
+
+    public List<AuditEvent> findByAccountNumber(String accountNumber) {
+        return auditRepository.findByAccountNumber(accountNumber);
+    }
+
+    public List<AuditEvent> findFailedEvents() {
+        return auditRepository.findFailedEvents();
+    }
+
+    public Page<AuditEvent> findByEventType(AuditEventType eventType, Pageable pageable) {
+        return auditRepository.findByEventType(eventType, pageable);
+    }
+
+    private void saveEvent(AuditEventType eventType, String entityType, Long entityId,
+                           String accountNumber, String message, boolean success) {
+        String auditAccountNumber = accountNumber;
+        if (accountNumber != null && accountNumber.codePointCount(0, accountNumber.length()) > MAX_ACCOUNT_NUMBER_LENGTH) {
+            auditAccountNumber = null;
+        }
+        var event = new AuditEvent(eventType, entityType, entityId, auditAccountNumber, message,
+                success, LocalDateTime.now(ZoneOffset.UTC));
+        log.debug("Сохраняем событие аудита {} для {} {}", eventType, entityType, entityId);
+        auditRepository.save(event);
+    }
+}

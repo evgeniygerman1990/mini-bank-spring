@@ -1,9 +1,35 @@
+springdoc:
+  override-with-generic-response: false
 spring:
   application:
     name: mini-bank-spring
-
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  profiles:
+    active: jdbc
+  sql:
+    init:
+      mode: never
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+server:
+  port: 8080
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        include: health,info,metrics
+bank:
+  transfer:
+    max-amount: 1000000
+    allow-same-currency-only: true
+  audit:
+    enabled: true
+logging:
+  level:
+    root: INFO
+    german.dev: INFO

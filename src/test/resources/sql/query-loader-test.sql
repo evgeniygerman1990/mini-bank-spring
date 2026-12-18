@@ -1,0 +1,1 @@
+SELECT 'Тестовый запрос' AS message;

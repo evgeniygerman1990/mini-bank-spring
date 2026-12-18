@@ -1,0 +1,45 @@
+package german.dev.listener;
+
+import german.dev.audit.AuditEventType;
+import german.dev.audit.AuditService;
+import german.dev.event.TransferFailedEvent;
+import german.dev.event.TransferSucceededEvent;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "bank.audit", name = "enabled", havingValue = "true")
+public class TransferEventListener {
+
+    private final AuditService auditService;
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleTransferSuccess(TransferSucceededEvent event) {
+        String message = "Перевод со счёта ID %d на счёт ID %d на сумму %s"
+                .formatted(event.fromAccountId(), event.toAccountId(), event.amount().toPlainString());
+        try {
+            auditService.saveSuccessEvent(AuditEventType.TRANSFER_SUCCESS, "TRANSFER",
+                    event.transferId(), event.fromAccountNumber(), message);
+            log.debug("Аудит перевода {} сохранён", event.transferId());
+        } catch (RuntimeException exception) {
+            log.error("Не удалось сохранить аудит перевода {}", event.transferId(), exception);
+        }
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
+    public void handleTransferFailure(TransferFailedEvent event) {
+        try {
+            auditService.saveFailedEvent(AuditEventType.TRANSFER_FAILED, "TRANSFER",
+                    null, event.fromAccountNumber(), event.reason());
+            log.debug("Аудит отказа в переводе сохранён");
+        } catch (RuntimeException exception) {
+            log.error("Не удалось сохранить аудит отказа в переводе", exception);
+        }
+    }
+}

@@ -1,0 +1,15 @@
+@baseUrl = http://localhost:8080
+@auditPath = /api/v1/audit-events
+@accountNumber = 002
+
+### Получение событий аудита с пагинацией
+GET {{baseUrl}}{{auditPath}}?page=0&size=20
+Accept: application/json
+
+### События аудита конкретного счёта
+GET {{baseUrl}}{{auditPath}}/account/{{accountNumber}}
+Accept: application/json
+
+### Неуспешные события
+GET {{baseUrl}}{{auditPath}}/failed
+Accept: application/json
