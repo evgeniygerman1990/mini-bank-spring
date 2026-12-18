@@ -5,6 +5,11 @@ import german.dev.dto.TransferResponse;
 import german.dev.dto.TransferResultResponse;
 import german.dev.service.TransferQueryService;
 import german.dev.service.TransferService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +29,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/transfers")
+@Tag(name = "Переводы", description = "Выполнение и просмотр банковских переводов")
 public class TransferController {
 
     private final TransferService transferService;
@@ -31,7 +37,32 @@ public class TransferController {
     private final TransferQueryService transferQueryService;
 
     @PostMapping
-    public TransferResultResponse createTransfer(@Valid @RequestBody TransferRequest request) {
+    @Operation(
+            summary = "Выполнение перевода между счетами",
+            description = "Выполняет перевод с проверкой баланса, статусов счетов и установленных ограничений"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Перевод успешно выполнен",
+                    useReturnTypeSchema = true
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    ref = "#/components/responses/BadRequest"
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    ref = "#/components/responses/NotFound"
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    ref = "#/components/responses/Conflict"
+            )
+    })
+    public TransferResultResponse createTransfer(
+            @Valid @RequestBody TransferRequest request
+    ) {
         log.debug("Запрос на перевод");
         transferService.transfer(
                 request.fromAccountNumber(),
@@ -43,7 +74,20 @@ public class TransferController {
     }
 
     @GetMapping("/account/{accountId}")
+    @Operation(summary = "Получение всех переводов по счёту")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Список переводов успешно получен",
+                    useReturnTypeSchema = true
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    ref = "#/components/responses/BadRequest"
+            )
+    })
     public List<TransferResponse> findByAccountId(
+            @Parameter(description = "Идентификатор банковского счёта", example = "2")
             @PathVariable("accountId") Long accountId
     ) {
         log.debug("Запрос переводов по счёту");
@@ -51,31 +95,78 @@ public class TransferController {
     }
 
     @GetMapping("/account/{accountId}/outgoing")
-    public List<TransferResponse> findOutgoingTransfers(@PathVariable ("accountId") Long accountId) {
+    @Operation(summary = "Получение исходящих переводов")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Список переводов успешно получен",
+                    useReturnTypeSchema = true
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    ref = "#/components/responses/BadRequest"
+            )
+    })
+    public List<TransferResponse> findOutgoingTransfers(
+            @Parameter(description = "Идентификатор банковского счёта", example = "2")
+            @PathVariable("accountId") Long accountId
+    ) {
         log.debug("Запрос исходящих переводов");
         return transferQueryService.findOutgoingTransfers(accountId);
     }
 
     @GetMapping("/account/{accountId}/incoming")
-    public List<TransferResponse> findIncomingTransfers(@PathVariable ("accountId") Long accountId) {
+    @Operation(summary = "Получение входящих переводов")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Список переводов успешно получен",
+                    useReturnTypeSchema = true
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    ref = "#/components/responses/BadRequest"
+            )
+    })
+    public List<TransferResponse> findIncomingTransfers(
+            @Parameter(description = "Идентификатор банковского счёта", example = "2")
+            @PathVariable("accountId") Long accountId
+    ) {
         log.debug("Запрос входящих переводов");
         return transferQueryService.findIncomingTransfers(accountId);
     }
 
     @GetMapping("/successful")
+    @Operation(summary = "Получение успешных переводов")
     public List<TransferResponse> findSuccessfulTransfers() {
         log.debug("Запрос успешных переводов");
         return transferQueryService.findSuccessfulTransfers();
     }
 
     @GetMapping("/without-comment")
+    @Operation(summary = "Получение переводов без комментариев")
     public List<TransferResponse> findTransfersWithoutComment() {
         log.debug("Запрос переводов без комментария");
         return transferQueryService.findTransfersWithoutComment();
     }
 
     @GetMapping("/large")
-    public List<TransferResponse> findLargeTransfers(@RequestParam("minAmount") @PositiveOrZero BigDecimal minAmount) {
+    @Operation(summary = "Поиск переводов с суммой выше заданной")
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Список переводов успешно получен",
+                    useReturnTypeSchema = true
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    ref = "#/components/responses/BadRequest"
+            )
+    })
+    public List<TransferResponse> findLargeTransfers(
+            @Parameter(description = "Минимальная сумма перевода", example = "100000")
+            @RequestParam("minAmount") @PositiveOrZero BigDecimal minAmount
+    ) {
         log.debug("Запрос переводов по минимальной сумме");
         return transferQueryService.findLargeTransfers(minAmount);
     }
